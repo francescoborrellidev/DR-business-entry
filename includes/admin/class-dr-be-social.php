@@ -158,8 +158,8 @@ class DR_BE_Social {
 
     public static function render_social_checkboxes() {
         $active_socials = self::get_active_socials();
-        
-        echo '<div class="cbe-social-checkboxes">';
+
+        echo '<div class="dr-be-social-checkboxes">';
         foreach (self::$social_networks as $key => $network) {
             $checked = in_array($key, $active_socials) ? 'checked' : '';
             printf(
@@ -192,4 +192,4 @@ class DR_BE_Social {
             esc_html($network['base_url'] . $network['placeholder'])
         );
     }
-} 
+}

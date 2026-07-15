@@ -8,6 +8,7 @@ class DR_BE_Multilang_Admin {
     private $options_group = 'dr_be_multilang_options';
     private $options_page = 'dr-business-entry-multilang';
     private $email_generator = null;
+    private $pdr_instance = null;
 
     // Definizione delle lingue supportate
     private $languages = [
@@ -66,14 +67,17 @@ class DR_BE_Multilang_Admin {
         add_action('wp_ajax_toggle_language', [$this, 'ajax_toggle_language']);
         add_action('admin_notices', [$this, 'admin_notices']);
         add_action('wp_ajax_dr_be_update_encoding', [$this, 'ajax_update_encoding']);
-        
+
         // Registra gli shortcode per i form
         add_action('init', [$this, 'register_form_shortcodes']);
-        
+
         // Inizializza il generatore di template email
         $this->init_email_template_generator();
+
+        // Inizializza Polylang Domain Redirect
+        $this->init_polylang_domain_redirect();
     }
-    
+
     /**
      * Inizializza il generatore di template email
      */
@@ -82,6 +86,19 @@ class DR_BE_Multilang_Admin {
         if (file_exists($generator_file)) {
             require_once $generator_file;
             $this->email_generator = new DR_BE_Email_Template_Generator($this);
+        }
+    }
+
+    /**
+     * Inizializza Polylang Domain Redirect
+     */
+    private function init_polylang_domain_redirect() {
+        $pdr_file = DR_BE_PATH . 'includes/admin/class-dr-be-polylang-domain-redirect.php';
+        if (file_exists($pdr_file)) {
+            require_once $pdr_file;
+            $this->pdr_instance = new DR_BE_Polylang_Domain_Redirect();
+            add_action('admin_enqueue_scripts', [$this->pdr_instance, 'enqueue_assets']);
+            add_action('admin_notices', [$this->pdr_instance, 'maybe_show_polylang_notice']);
         }
     }
 
@@ -96,7 +113,7 @@ class DR_BE_Multilang_Admin {
             'dashicons-admin-site-alt3',
             30
         );
-        
+
         // Submenu: Impostazioni (stesso della pagina principale)
         add_submenu_page(
             $this->options_page,
@@ -106,7 +123,7 @@ class DR_BE_Multilang_Admin {
             $this->options_page,
             [$this, 'render_settings_page']
         );
-        
+
         // Submenu: Genera Template Email
         add_submenu_page(
             $this->options_page,
@@ -116,50 +133,24 @@ class DR_BE_Multilang_Admin {
             'dr-be-email-template-generator',
             [$this, 'render_email_template_page']
         );
+
+        // Submenu: Domain Redirect
+        add_submenu_page(
+            $this->options_page,
+            __('Domain Redirect', 'dr-business-entry'),
+            __('Domain Redirect', 'dr-business-entry'),
+            'manage_options',
+            'dr-be-polylang-domain-redirect',
+            [$this, 'render_domain_redirect_page']
+        );
     }
 
     public function enqueue_admin_scripts($hook) {
-        // Verifica che siamo nella pagina corretta (principale o email template generator)
-        if (strpos($hook, $this->options_page) === false && strpos($hook, 'dr-be-email-template-generator') === false) {
+        // Verifica che siamo nella pagina corretta (principale, email template generator o domain redirect)
+        if (strpos($hook, $this->options_page) === false && strpos($hook, 'dr-be-email-template-generator') === false && strpos($hook, 'dr-be-polylang-domain-redirect') === false) {
             return;
         }
 
-        // Check if React build exists — use React panel for the main settings page
-        $react_asset_file = DR_BE_PATH . 'build/index.asset.php';
-        $use_react = file_exists($react_asset_file) && strpos($hook, $this->options_page) !== false;
-
-        if ($use_react) {
-            $asset = require $react_asset_file;
-
-            // Enqueue React app CSS
-            wp_enqueue_style(
-                'dr-be-react',
-                DR_BE_URL . 'build/index.css',
-                [],
-                $asset['version']
-            );
-
-            // Enqueue React app JS
-            wp_enqueue_script(
-                'dr-be-react',
-                DR_BE_URL . 'build/index.js',
-                $asset['dependencies'],
-                $asset['version'],
-                true
-            );
-
-            // Pass data to React app
-            wp_localize_script('dr-be-react', 'drBeDataReact', [
-                'restUrl'            => esc_url_raw(rest_url('dr-business-entry/v1')),
-                'nonce'              => wp_create_nonce('wp_rest'),
-                'pluginVersion'      => DR_BE_VERSION,
-                'adminUrl'           => admin_url(),
-            ]);
-
-            return; // Don't load legacy assets on React pages
-        }
-
-        // Legacy assets for email template generator page (or fallback)
         // Enqueue Font Awesome
         wp_enqueue_style(
             'font-awesome',
@@ -170,7 +161,7 @@ class DR_BE_Multilang_Admin {
 
         // Enqueue admin CSS
         wp_enqueue_style(
-            'dr-be-admin',
+            'dr-business-entry-admin',
             DR_BE_URL . 'assets/css/admin.css',
             ['font-awesome'],
             DR_BE_VERSION
@@ -178,7 +169,7 @@ class DR_BE_Multilang_Admin {
 
         // Enqueue admin JS
         wp_enqueue_script(
-            'dr-be-admin',
+            'dr-business-entry-admin',
             DR_BE_URL . 'assets/js/admin.js',
             ['jquery'],
             DR_BE_VERSION,
@@ -186,7 +177,7 @@ class DR_BE_Multilang_Admin {
         );
 
         // Localize script per AJAX
-        wp_localize_script('dr-be-admin', 'drBeData', [
+        wp_localize_script('dr-business-entry-admin', 'drBeData', [
             'ajaxurl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('dr_be_nonce'),
             'strings' => [
@@ -264,7 +255,7 @@ class DR_BE_Multilang_Admin {
         if (empty($value)) {
             return '';
         }
-        
+
         // Per textarea (iframe_mappa) mantieni HTML
         if (strpos($value, '<iframe') !== false) {
             return wp_kses($value, [
@@ -279,7 +270,7 @@ class DR_BE_Multilang_Admin {
                 ]
             ]);
         }
-        
+
         return sanitize_text_field($value);
     }
 
@@ -288,26 +279,26 @@ class DR_BE_Multilang_Admin {
         if (is_string($languages)) {
             $languages = explode(',', $languages);
         }
-        
+
         if (!is_array($languages)) {
             return ['it'];
         }
-        
+
         // Clean and validate languages
         $languages = array_map('trim', $languages);
         $valid_languages = array_keys($this->languages);
         $sanitized = array_filter($languages, function($lang) use ($valid_languages) {
             return in_array($lang, $valid_languages);
         });
-        
+
         // Assicurati che l'italiano sia sempre presente
         if (!in_array('it', $sanitized)) {
             $sanitized[] = 'it';
         }
-        
+
         // Initialize missing email subjects for newly activated languages
         $this->initialize_missing_email_subjects($sanitized);
-        
+
         return array_values($sanitized);
     }
 
@@ -318,7 +309,7 @@ class DR_BE_Multilang_Admin {
         foreach ($active_languages as $lang_code) {
             $email_subject_key = "udet_{$lang_code}_email_subject";
             $current_subject = get_option($email_subject_key, '');
-            
+
             // If email subject is empty, initialize with default
             if (empty($current_subject)) {
                 $default_subject = $this->get_default_email_subject($lang_code);
@@ -331,28 +322,28 @@ class DR_BE_Multilang_Admin {
     public function admin_notices() {
         // Mostra notice dopo il salvataggio
         if (isset($_GET['settings-updated']) && $_GET['settings-updated'] === 'true') {
-            echo '<div class="notice notice-success is-dismissible"><p>' . 
-                 __('Configurazione DR Business Entry salvata con successo!', 'dr-business-entry') . 
+            echo '<div class="notice notice-success is-dismissible"><p>' .
+                 __('Configurazione DR Business Entry salvata con successo!', 'dr-business-entry') .
                  '</p></div>';
         }
     }
 
     public function ajax_toggle_language() {
         check_ajax_referer('dr_be_nonce', 'nonce');
-        
+
         if (!current_user_can('manage_options')) {
             wp_send_json_error('Permessi insufficienti');
         }
 
         $lang_code = sanitize_text_field($_POST['lang_code'] ?? '');
         $active = ($_POST['active'] ?? 'false') === 'true';
-        
+
         if (empty($lang_code) || !isset($this->languages[$lang_code])) {
             wp_send_json_error('Lingua non valida');
         }
-        
+
         $active_languages = get_option('dr_be_active_languages', ['it']);
-        
+
         if ($active && !in_array($lang_code, $active_languages)) {
             $active_languages[] = $lang_code;
         } elseif (!$active && in_array($lang_code, $active_languages)) {
@@ -365,7 +356,7 @@ class DR_BE_Multilang_Admin {
         }
 
         update_option('dr_be_active_languages', array_values($active_languages));
-        
+
         wp_send_json_success([
             'active_languages' => array_values($active_languages),
             'message' => __('Lingua aggiornata con successo', 'dr-business-entry')
@@ -374,13 +365,13 @@ class DR_BE_Multilang_Admin {
 
     public function ajax_update_encoding() {
         check_ajax_referer('dr_be_nonce', 'nonce');
-        
+
         if (!current_user_can('manage_options')) {
             wp_send_json_error('Permessi insufficienti');
         }
-        
+
         $updated_count = $this->update_form_messages_encoding();
-        
+
         wp_send_json_success([
             'message' => sprintf('Aggiornati %d messaggi con il nuovo encoding HTML', $updated_count),
             'count' => $updated_count
@@ -394,7 +385,7 @@ class DR_BE_Multilang_Admin {
         $languages = ['it', 'en', 'es', 'fr', 'de'];
         $form_fields = ['form_success_message', 'form_error_message', 'form_server_error', 'form_invalid', 'form_privacy_message'];
         $updated_count = 0;
-        
+
         $special_chars = [
             'à' => '&agrave;', 'á' => '&aacute;', 'è' => '&egrave;', 'é' => '&eacute;',
             'ì' => '&igrave;', 'í' => '&iacute;', 'ò' => '&ograve;', 'ó' => '&oacute;',
@@ -405,18 +396,18 @@ class DR_BE_Multilang_Admin {
             'Ù' => '&Ugrave;', 'Ú' => '&Uacute;', 'Ç' => '&Ccedil;', 'Ñ' => '&Ntilde;',
             'Ü' => '&Uuml;', 'Ä' => '&Auml;', 'Ö' => '&Ouml;'
         ];
-        
+
         foreach ($languages as $lang_code) {
             foreach ($form_fields as $field_key) {
                 $option_name = "udet_{$lang_code}_{$field_key}";
                 $current_value = get_option($option_name, '');
-                
+
                 if (!empty($current_value)) {
                     // Controlla se il valore contiene già entità HTML
                     if (strpos($current_value, '&') === false) {
                         // Converti solo se non contiene già entità
                         $updated_value = str_replace(array_keys($special_chars), array_values($special_chars), $current_value);
-                        
+
                         if ($updated_value !== $current_value) {
                             update_option($option_name, $updated_value);
                             $updated_count++;
@@ -425,7 +416,7 @@ class DR_BE_Multilang_Admin {
                 }
             }
         }
-        
+
         return $updated_count;
     }
 
@@ -437,36 +428,32 @@ class DR_BE_Multilang_Admin {
         // Force initialization of missing email subjects on every page load
         $this->ensure_all_email_subjects_initialized();
 
-        // If React build exists, render the React container instead of legacy PHP
-        $react_asset_file = DR_BE_PATH . 'build/index.asset.php';
-        if (file_exists($react_asset_file)) {
-            echo '<div id="dr-be-react-admin"></div>';
-            return;
-        }
-
-        // === Legacy PHP admin panel (fallback if React not built) ===
         $active_languages = get_option('dr_be_active_languages', ['it']);
-        
+
         // Assicurati che ci sia almeno l'italiano
         if (empty($active_languages) || !in_array('it', $active_languages)) {
             $active_languages = ['it'];
             update_option('dr_be_active_languages', $active_languages);
         }
         ?>
-        
-        <div class="wrap dr-be-admin-wrap">
-            <div class="dr-be-header">
-                <h1 class="dr-be-title">
-                    <i class="fas fa-globe"></i>
-                    <?php _e('DR Business Entry - Configurazione Multilingua', 'dr-business-entry'); ?>
+
+        <div class="wrap dr-business-entry-admin-wrap">
+            <div class="dr-business-entry-header">
+                <span class="dr-business-entry-eyebrow"><?php _e('Business data control panel', 'dr-business-entry'); ?></span>
+                <h1 class="dr-business-entry-title">
+                    <span class="dr-business-entry-monogram" aria-hidden="true">DR</span>
+                    <?php _e('Business Entry', 'dr-business-entry'); ?>
                 </h1>
-                <p class="dr-be-subtitle">
-                    <?php _e('Gestisci i tuoi dati aziendali in più lingue con facilità', 'dr-business-entry'); ?>
+                <p class="dr-business-entry-subtitle">
+                    <?php _e('Un unico spazio per dati aziendali, lingue e integrazioni Elementor.', 'dr-business-entry'); ?>
                 </p>
+                <a class="dr-business-entry-author" href="https://www.francescoborrelli.dev" target="_blank" rel="noopener noreferrer">
+                    <?php _e('Sviluppato da Francesco Borrelli', 'dr-business-entry'); ?> <span aria-hidden="true">&nearr;</span>
+                </a>
             </div>
-            
+
             <!-- Specchietto informativo per lo shortcode -->
-            <div class="cbe-accordion">
+            <div class="dr-be-accordion">
                 <div class="accordion-header" data-target="copyright-info">
                     <h3><i class="fas fa-info-circle"></i> 📝 Importante: Copyright Dinamico</h3>
                     <i class="fas fa-chevron-down accordion-icon"></i>
@@ -479,7 +466,7 @@ class DR_BE_Multilang_Admin {
             </div>
 
             <!-- Info box per encoding HTML -->
-            <div class="cbe-accordion">
+            <div class="dr-be-accordion">
                 <div class="accordion-header" data-target="encoding-info">
                     <h3><i class="fas fa-code"></i> 🔧 Encoding HTML per Caratteri Speciali</h3>
                     <i class="fas fa-chevron-down accordion-icon"></i>
@@ -495,20 +482,20 @@ class DR_BE_Multilang_Admin {
             </div>
 
             <!-- Info box per gli shortcode -->
-            <div class="cbe-accordion">
+            <div class="dr-be-accordion">
                 <div class="accordion-header" data-target="shortcode-info">
                     <h3><i class="fas fa-brackets-curly"></i> 📝 Shortcode per Form Elementor</h3>
                     <i class="fas fa-chevron-down accordion-icon"></i>
                 </div>
                 <div class="accordion-content" id="shortcode-info">
                     <p><strong>Problema risolto:</strong> I campi di testo nei form di Elementor non supportano i Dynamic Tags. Ora puoi usare questi shortcode!</p>
-                    
+
                     <div style="margin: 15px 0;">
                         <h4 style="margin: 10px 0 5px 0; color: #10b981;">🔒 Per l'accettazione Privacy/GDPR:</h4>
                         <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px; color: #1e40af;">[dr_be_privacy_text]</code>
                         <p style="margin: 5px 0; font-size: 13px; color: #64748b;">Usa questo shortcode nel campo di testo dell'accettazione privacy nei form di Elementor</p>
                     </div>
-                    
+
                     <div style="margin: 15px 0;">
                         <h4 style="margin: 10px 0 5px 0; color: #10b981;">💬 Per i messaggi del form:</h4>
                         <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px; color: #1e40af;">[dr_be_form_message type="success"]</code><br>
@@ -516,33 +503,33 @@ class DR_BE_Multilang_Admin {
                         <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px; color: #1e40af;">[dr_be_form_message type="server_error"]</code><br>
                         <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px; color: #1e40af;">[dr_be_form_message type="invalid"]</code>
                     </div>
-                    
+
                     <div style="margin: 15px 0;">
                         <h4 style="margin: 10px 0 5px 0; color: #10b981;">🌐 Con lingua specifica:</h4>
                         <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px; color: #1e40af;">[dr_be_privacy_text lang="en"]</code><br>
                         <code style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px; color: #1e40af;">[dr_be_form_message type="success" lang="fr"]</code>
                         <p style="margin: 5px 0; font-size: 13px; color: #64748b;">Gli shortcode rilevano automaticamente la lingua corrente (Polylang/WPML)</p>
                     </div>
-                    
+
                     <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 10px; margin-top: 15px;">
                         <p style="margin: 0; font-size: 13px;"><strong>💡 Come usare:</strong> Copia e incolla questi shortcode nei campi di testo dei tuoi form di Elementor al posto dei Dynamic Tags non supportati.</p>
                     </div>
                 </div>
             </div>
-            
-            <div class="dr-be-content">
+
+            <div class="dr-business-entry-content">
                 <!-- Language Toggle Section -->
-                <div class="cbe-language-section">
+                <div class="dr-be-language-section">
                     <div class="section-header">
                         <h2><i class="fas fa-language"></i> <?php _e('Lingue Attive', 'dr-business-entry'); ?></h2>
                         <p><?php _e('Seleziona le lingue che vuoi utilizzare per il tuo sito', 'dr-business-entry'); ?></p>
                     </div>
-                    
+
                     <div class="language-toggle-grid">
                         <?php foreach ($this->languages as $lang_code => $lang_data): ?>
                             <div class="language-card" data-lang="<?php echo esc_attr($lang_code); ?>">
-                                <input type="checkbox" 
-                                       id="lang_<?php echo esc_attr($lang_code); ?>" 
+                                <input type="checkbox"
+                                       id="lang_<?php echo esc_attr($lang_code); ?>"
                                        value="<?php echo esc_attr($lang_code); ?>"
                                        <?php checked(in_array($lang_code, $active_languages)); ?>
                                        <?php disabled($lang_code === 'it'); ?>
@@ -562,11 +549,11 @@ class DR_BE_Multilang_Admin {
                 </div>
 
                 <!-- Tabs Section -->
-                <div class="cbe-tabs-section">
+                <div class="dr-be-tabs-section">
                     <div class="tabs-nav">
                         <?php foreach ($active_languages as $index => $lang_code): ?>
                             <?php if (isset($this->languages[$lang_code])): ?>
-                                <button class="tab-button <?php echo $index === 0 ? 'active' : ''; ?>" 
+                                <button class="tab-button <?php echo $index === 0 ? 'active' : ''; ?>"
                                         data-tab="<?php echo esc_attr($lang_code); ?>">
                                     <span class="tab-flag"><?php echo $this->languages[$lang_code]['flag']; ?></span>
                                     <span class="tab-name"><?php echo esc_html($this->languages[$lang_code]['name']); ?></span>
@@ -575,21 +562,21 @@ class DR_BE_Multilang_Admin {
                         <?php endforeach; ?>
                     </div>
 
-                    <form method="post" action="options.php" class="dr-be-form">
-                        <?php 
+                    <form method="post" action="options.php" class="dr-business-entry-form">
+                        <?php
                         settings_fields($this->options_group);
                         wp_nonce_field('dr_be_save', 'dr_be_nonce_field');
-                        
+
                         // IMPORTANT: Include active languages in form to preserve them
                         echo '<input type="hidden" name="dr_be_active_languages" value="' . esc_attr(implode(',', $active_languages)) . '">';
                         ?>
-                        
+
                         <!-- Tab Content -->
                         <?php foreach ($active_languages as $index => $lang_code): ?>
                             <?php if (isset($this->languages[$lang_code])): ?>
-                                <div class="tab-content <?php echo $index === 0 ? 'active' : ''; ?>" 
+                                <div class="tab-content <?php echo $index === 0 ? 'active' : ''; ?>"
                                      id="tab-<?php echo esc_attr($lang_code); ?>">
-                                    
+
                                     <div class="form-section">
                                         <div class="section-header">
                                             <h3><i class="fas fa-info-circle"></i> <?php _e('Informazioni Generali', 'dr-business-entry'); ?></h3>
@@ -619,9 +606,9 @@ class DR_BE_Multilang_Admin {
                                 </div>
                             <?php endif; ?>
                         <?php endforeach; ?>
-                        
+
                         <div class="submit-section">
-                            <button type="submit" class="cbe-save-button">
+                            <button type="submit" class="dr-be-save-button">
                                 <i class="fas fa-save"></i>
                                 <?php _e('Salva Configurazione', 'dr-business-entry'); ?>
                             </button>
@@ -637,10 +624,10 @@ class DR_BE_Multilang_Admin {
         foreach ($this->data_fields as $field_key => $field_title) {
             $option_name = "udet_{$lang_code}_{$field_key}";
             $value = get_option($option_name, '');
-            
+
             $field_type = 'text';
             $field_class = 'form-field';
-            
+
             if ($field_key === 'iframe_mappa') {
                 $field_type = 'textarea';
                 $field_class .= ' textarea-field';
@@ -656,10 +643,10 @@ class DR_BE_Multilang_Admin {
             }
 
             echo '<div class="' . esc_attr($field_class) . '">';
-            printf('<label for="%s" class="field-label">%s</label>', 
-                   esc_attr($option_name), 
+            printf('<label for="%s" class="field-label">%s</label>',
+                   esc_attr($option_name),
                    esc_html($field_title));
-            
+
             if ($field_type === 'textarea') {
                 printf(
                     '<textarea id="%s" name="%s" rows="4" class="field-input" placeholder="%s">%s</textarea>',
@@ -703,14 +690,14 @@ class DR_BE_Multilang_Admin {
                         $placeholder = __('Es: € 10.000,00 i.v.', 'dr-business-entry');
                         break;
                 }
-                
+
                 // Attributi speciali per il campo anno
                 $extra_attrs = '';
                 if ($field_key === 'anno_creazione') {
                     $current_year = date('Y');
                     $extra_attrs = ' min="1990" max="' . $current_year . '"';
                 }
-                
+
                 printf(
                     '<input type="%s" id="%s" name="%s" value="%s" class="field-input" placeholder="%s"%s>',
                     esc_attr($field_type),
@@ -721,7 +708,7 @@ class DR_BE_Multilang_Admin {
                     $extra_attrs
                 );
             }
-            
+
             // Aggiungi descrizioni specifiche
             $description = '';
             switch ($field_key) {
@@ -736,7 +723,7 @@ class DR_BE_Multilang_Admin {
                     $description = __('Il link email includerà automaticamente il subject personalizzato', 'dr-business-entry');
                     break;
                 case 'dominio':
-                    $description = __('URL completo del sito (incluso https://)', 'dr-business-entry');
+                    $description = __('Inserisci solo il dominio (es: sito.com o www.sito.com)', 'dr-business-entry');
                     break;
                 case 'anno_creazione':
                     $description = __('Anno di creazione del sito. Usato nello shortcode [dynamic_year] per il copyright', 'dr-business-entry');
@@ -754,11 +741,11 @@ class DR_BE_Multilang_Admin {
                     $description = __('Capitale sociale dell\'azienda (es: € 10.000,00 i.v.)', 'dr-business-entry');
                     break;
             }
-            
+
             if (!empty($description)) {
                 printf('<p class="field-description">%s</p>', esc_html($description));
             }
-            
+
             echo '</div>';
         }
     }
@@ -767,7 +754,7 @@ class DR_BE_Multilang_Admin {
         foreach ($this->social_networks as $social_key => $social_data) {
             $option_name = "udet_{$lang_code}_social_{$social_key}";
             $value = get_option($option_name, '');
-            
+
             echo '<div class="form-field social-field">';
             printf(
                 '<label for="%s" class="field-label social-label">
@@ -797,18 +784,18 @@ class DR_BE_Multilang_Admin {
         $email_subject_option = "udet_{$lang_code}_email_subject";
         $email_subject_value = get_option($email_subject_option, $this->get_default_email_subject($lang_code));
         echo '<input type="hidden" name="' . esc_attr($email_subject_option) . '" value="' . esc_attr($email_subject_value) . '">';
-        
+
         foreach ($this->form_fields as $field_key => $field_title) {
             $option_name = "udet_{$lang_code}_{$field_key}";
             $default_message = $this->get_default_form_message($lang_code, $field_key);
             $value = get_option($option_name, $default_message);
-            
+
             // Decodifica le entità HTML per la visualizzazione nell'admin
             $display_value = html_entity_decode($value, ENT_QUOTES, 'UTF-8');
-            
+
             echo '<div class="form-field">';
-            printf('<label for="%s" class="field-label">%s</label>', 
-                   esc_attr($option_name), 
+            printf('<label for="%s" class="field-label">%s</label>',
+                   esc_attr($option_name),
                    esc_html($field_title));
             printf(
                 '<textarea id="%s" name="%s" rows="2" class="field-input" placeholder="%s">%s</textarea>',
@@ -817,15 +804,15 @@ class DR_BE_Multilang_Admin {
                 esc_attr(html_entity_decode($default_message, ENT_QUOTES, 'UTF-8')),
                 esc_textarea($display_value)
             );
-            
+
             // Descrizione specifica per il campo privacy
             if ($field_key === 'form_privacy_message') {
-                echo '<p class="field-description">' . 
-                     __('Testo per l\'accettazione privacy/cookies nel form. Include già il link "privacy-policy" modificabile. I caratteri speciali verranno automaticamente convertiti in entità HTML.', 'dr-business-entry') . 
+                echo '<p class="field-description">' .
+                     __('Testo per l\'accettazione privacy/cookies nel form. Include già il link "privacy-policy" modificabile. I caratteri speciali verranno automaticamente convertiti in entità HTML.', 'dr-business-entry') .
                      '</p>';
             } else {
-                echo '<p class="field-description">' . 
-                     __('Messaggio che verrà mostrato nel form di Elementor. I caratteri speciali verranno automaticamente convertiti in entità HTML.', 'dr-business-entry') . 
+                echo '<p class="field-description">' .
+                     __('Messaggio che verrà mostrato nel form di Elementor. I caratteri speciali verranno automaticamente convertiti in entità HTML.', 'dr-business-entry') .
                      '</p>';
             }
             echo '</div>';
@@ -852,7 +839,7 @@ class DR_BE_Multilang_Admin {
     private function get_default_form_message($lang_code, $field_key) {
         // Get privacy policy link for the current language
         $privacy_link = $this->get_default_privacy_link($lang_code);
-        
+
         $messages = [
             'it' => [
                 'form_success_message' => 'La tua richiesta &egrave; stata inviata con successo.',
@@ -890,7 +877,7 @@ class DR_BE_Multilang_Admin {
                 'form_privacy_message' => 'Ich erkl&auml;re, die <a href="' . $privacy_link . '" target="_blank">Datenschutzerkl&auml;rung</a> gem&auml;&szlig; den Artikeln 13 und 14 der EU-Verordnung 2016/679 gelesen und verstanden zu haben *'
             ]
         ];
-        
+
         return $messages[$lang_code][$field_key] ?? $messages['it'][$field_key] ?? '';
     }
 
@@ -905,7 +892,7 @@ class DR_BE_Multilang_Admin {
             'fr' => '/fr/politique-de-confidentialite/',
             'de' => '/de/datenschutzerklaerung/'
         ];
-        
+
         return $default_links[$lang_code] ?? $default_links['it'];
     }
 
@@ -917,7 +904,7 @@ class DR_BE_Multilang_Admin {
             'fr' => 'Nouvelle demande de contact',
             'de' => 'Neue Kontaktanfrage'
         ];
-        
+
         return $subjects[$lang_code] ?? $subjects['it'] ?? '';
     }
 
@@ -927,7 +914,7 @@ class DR_BE_Multilang_Admin {
     public function sanitize_form_field($input) {
         // Converti i caratteri speciali in entità HTML per preservare l'encoding
         $input = $this->convert_special_chars_to_entities($input);
-        
+
         // Permetti tag HTML di base per i link (solo per il campo privacy)
         $allowed_html = [
             'a' => [
@@ -936,7 +923,7 @@ class DR_BE_Multilang_Admin {
                 'rel' => true
             ]
         ];
-        
+
         return wp_kses($input, $allowed_html);
     }
 
@@ -977,7 +964,7 @@ class DR_BE_Multilang_Admin {
             'Ä' => '&Auml;',
             'Ö' => '&Ouml;'
         ];
-        
+
         return str_replace(array_keys($special_chars), array_values($special_chars), $text);
     }
 
@@ -1002,12 +989,12 @@ class DR_BE_Multilang_Admin {
 
         $lang_code = sanitize_text_field($atts['lang']);
         $fallback_lang = sanitize_text_field($atts['fallback']);
-        
+
         // Verifica che la lingua sia supportata
         if (!isset($this->languages[$lang_code])) {
             $lang_code = $fallback_lang;
         }
-        
+
         // Verifica che la lingua sia attiva
         $active_languages = get_option('dr_be_active_languages', ['it']);
         if (!in_array($lang_code, $active_languages)) {
@@ -1017,7 +1004,7 @@ class DR_BE_Multilang_Admin {
         // Get privacy policy link from database or use default
         $privacy_link_key = "udet_{$lang_code}_privacy_policy_link";
         $privacy_link = get_option($privacy_link_key, '');
-        
+
         if (empty($privacy_link)) {
             $privacy_link = $this->get_default_privacy_link($lang_code);
         }
@@ -1035,7 +1022,7 @@ class DR_BE_Multilang_Admin {
 
         // Decodifica le entità HTML per la visualizzazione finale
         $decoded_text = html_entity_decode($privacy_text, ENT_QUOTES, 'UTF-8');
-        
+
         // Permetti i tag HTML di base per i link
         return wp_kses($decoded_text, [
             'a' => [
@@ -1058,7 +1045,7 @@ class DR_BE_Multilang_Admin {
             'fr' => 'Je d&eacute;clare avoir lu et compris la <a href="' . esc_url($privacy_link) . '" target="_blank">Politique de Confidentialit&eacute;</a> conform&eacute;ment aux articles 13 et 14 du R&egrave;glement UE 2016/679 *',
             'de' => 'Ich erkl&auml;re, die <a href="' . esc_url($privacy_link) . '" target="_blank">Datenschutzerkl&auml;rung</a> gem&auml;&szlig; den Artikeln 13 und 14 der EU-Verordnung 2016/679 gelesen und verstanden zu haben *'
         ];
-        
+
         return $messages[$lang_code] ?? $messages['it'];
     }
 
@@ -1069,7 +1056,7 @@ class DR_BE_Multilang_Admin {
         // Pattern to match href attribute in anchor tags
         $pattern = '/(<a[^>]+href=")([^"]+)("[^>]*>)/i';
         $replacement = '${1}' . esc_url($new_link) . '${3}';
-        
+
         return preg_replace($pattern, $replacement, $message);
     }
 
@@ -1106,7 +1093,7 @@ class DR_BE_Multilang_Admin {
         if (!isset($this->languages[$lang_code])) {
             $lang_code = $fallback_lang;
         }
-        
+
         // Verifica che la lingua sia attiva
         $active_languages = get_option('dr_be_active_languages', ['it']);
         if (!in_array($lang_code, $active_languages)) {
@@ -1153,7 +1140,7 @@ class DR_BE_Multilang_Admin {
         $active_languages = get_option('dr_be_active_languages', ['it']);
         $this->initialize_missing_email_subjects($active_languages);
     }
-    
+
     /**
      * Renderizza la pagina dedicata al Generatore Template Email
      */
@@ -1161,10 +1148,10 @@ class DR_BE_Multilang_Admin {
         if (!current_user_can('manage_options')) {
             return;
         }
-        
+
         ?>
-        <div class="wrap cbe-admin-wrap">
-            <div class="cbe-admin-header">
+        <div class="wrap dr-be-admin-wrap">
+            <div class="dr-be-admin-header">
                 <div class="header-content">
                     <h1><i class="fas fa-envelope-open-text"></i> <?php _e('Genera Template Email', 'dr-business-entry'); ?></h1>
                     <p class="header-description">
@@ -1175,10 +1162,10 @@ class DR_BE_Multilang_Admin {
                     <span class="version-badge">v<?php echo DR_BE_VERSION; ?></span>
                 </div>
             </div>
-            
-            <div class="dr-be-content">
-                <div class="cbe-email-generator-wrapper" style="background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-                    <?php 
+
+            <div class="dr-business-entry-content">
+                <div class="dr-be-email-generator-wrapper" style="background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <?php
                     if ($this->email_generator) {
                         $this->email_generator->render_generator_section();
                     } else {
@@ -1189,7 +1176,7 @@ class DR_BE_Multilang_Admin {
                     }
                     ?>
                 </div>
-                
+
                 <!-- Info box aggiuntivo -->
                 <div style="margin-top: 25px; background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 8px; padding: 20px;">
                     <h3 style="margin: 0 0 15px 0; color: #0369a1; font-size: 16px;">
@@ -1206,4 +1193,21 @@ class DR_BE_Multilang_Admin {
         </div>
         <?php
     }
-} 
+
+    /**
+     * Rendering della pagina Domain Redirect
+     */
+    public function render_domain_redirect_page() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+
+        if ( $this->pdr_instance ) {
+            $this->pdr_instance->render_page();
+        } else {
+            echo '<div class="wrap"><div class="notice notice-error"><p>';
+            echo esc_html__( 'Errore: modulo Domain Redirect non inizializzato correttamente.', 'dr-business-entry' );
+            echo '</p></div></div>';
+        }
+    }
+}

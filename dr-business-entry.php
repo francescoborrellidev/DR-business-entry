@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DR Business Entry
  * Description: Dynamic business information integration for Elementor with multilingual support. Includes REA/CIN fields, dual domain tags, and WhatsApp pre-filled messages.
- * Version: 4.0.0
+ * Version: 5.7.0
  * Author: Francesco Borrelli
  * Author URI: https://www.francescoborrelli.dev
  * Text Domain: dr-business-entry
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin constants
-define('DR_BE_VERSION', '4.0.0');
+define('DR_BE_VERSION', '5.7.0');
 define('DR_BE_FILE', __FILE__);
 define('DR_BE_PATH', plugin_dir_path(DR_BE_FILE));
 define('DR_BE_URL', plugin_dir_url(DR_BE_FILE));
@@ -72,24 +72,8 @@ class DR_BE_Plugin
         // Initialize components
         $this->init_components();
 
-        // Register REST API endpoints
-        add_action('rest_api_init', [$this, 'register_rest_routes']);
-
         // Check if we need to migrate from old version
         $this->maybe_migrate_data();
-    }
-
-    /**
-     * Register REST API routes for the React admin panel
-     */
-    public function register_rest_routes()
-    {
-        $rest_file = DR_BE_PATH . 'includes/api/class-dr-be-rest-controller.php';
-        if (file_exists($rest_file)) {
-            require_once $rest_file;
-            $controller = new DR_BE_REST_Controller();
-            $controller->register_routes();
-        }
     }
 
     public function admin_init()
@@ -192,7 +176,6 @@ class DR_BE_Plugin
             DR_BE_PATH . 'assets/js',
             DR_BE_PATH . 'includes',
             DR_BE_PATH . 'includes/admin',
-            DR_BE_PATH . 'includes/api',
             DR_BE_PATH . 'includes/elementor',
             DR_BE_PATH . 'includes/elementor/tags'
         ];
@@ -263,11 +246,11 @@ class DR_BE_Plugin
 
         // Aggiungi i subject email per ogni lingua (per auto-generazione link)
         $email_subjects = [
-            'it' => 'Nuova richiesta di contatto',
-            'en' => 'New contact request',
-            'es' => 'Nueva solicitud de contacto',
-            'fr' => 'Nouvelle demande de contact',
-            'de' => 'Neue Kontaktanfrage'
+            'it' => 'Richiesta inviata da',
+            'en' => 'Request sent from',
+            'es' => 'Solicitud enviada desde',
+            'fr' => 'Demande envoyée depuis',
+            'de' => 'Anfrage gesendet von'
         ];
 
         foreach ($languages as $lang) {
@@ -298,6 +281,11 @@ class DR_BE_Plugin
 
         // Set activation flag
         update_option('dr_be_activated', true);
+
+        // Inizializza opzione Domain Redirect se non esiste
+        if ( false === get_option( 'dr_be_pdr_lang_domains' ) ) {
+            add_option( 'dr_be_pdr_lang_domains', [], '', 'no' );
+        }
 
         // Aggiorna i messaggi del form esistenti convertendo i caratteri speciali
         $this->update_existing_form_messages_encoding();
@@ -490,8 +478,8 @@ $dr_be_plugin = DR_BE_Plugin::get_instance();
 // Utility functions for developers
 if (!function_exists('dr_be_get_data')) {
     /**
-     * Get CBE data value by field key and language
-     * 
+     * Get DR data value by field key and language
+     *
      * @param string $field_key The field key
      * @param string $lang_code The language code (optional, auto-detects if not provided)
      * @param string $default Default value if not found
@@ -521,7 +509,7 @@ if (!function_exists('dr_be_get_data')) {
 if (!function_exists('dr_be_get_social_link')) {
     /**
      * Get social media link by platform and language
-     * 
+     *
      * @param string $platform The social platform key
      * @param string $lang_code The language code (optional, auto-detects if not provided)
      * @return string The social media URL
@@ -563,7 +551,7 @@ if (!function_exists('dr_be_get_social_link')) {
 if (!function_exists('dr_be_get_phone_link')) {
     /**
      * Get formatted phone link
-     * 
+     *
      * @param string $field_type 'telefono' or 'cellulare'
      * @param string $lang_code The language code (optional, auto-detects if not provided)
      * @return string The tel: link
@@ -596,7 +584,7 @@ if (!function_exists('dr_be_get_phone_link')) {
 if (!function_exists('dr_be_get_whatsapp_link')) {
     /**
      * Get WhatsApp link
-     * 
+     *
      * @param string $lang_code The language code (optional, auto-detects if not provided)
      * @return string The WhatsApp URL
      */
@@ -643,7 +631,7 @@ if (!function_exists('dr_be_get_whatsapp_link')) {
 if (!function_exists('dr_be_get_email_link')) {
     /**
      * Get email link with subject
-     * 
+     *
      * @param string $lang_code The language code (optional, auto-detects if not provided)
      * @return string The mailto: link
      */
@@ -667,18 +655,20 @@ if (!function_exists('dr_be_get_email_link')) {
         // Fallback ai subject predefiniti se non impostato
         if (empty($subject)) {
             $default_subjects = [
-                'it' => 'Nuova richiesta di contatto',
-                'en' => 'New contact request',
-                'es' => 'Nueva solicitud de contacto',
-                'fr' => 'Nouvelle demande de contact',
-                'de' => 'Neue Kontaktanfrage'
+                'it' => 'Richiesta inviata da',
+                'en' => 'Request sent from',
+                'es' => 'Solicitud enviada desde',
+                'fr' => 'Demande envoyée depuis',
+                'de' => 'Anfrage gesendet von'
             ];
             $subject = $default_subjects[$lang_code] ?? $default_subjects['it'];
         }
 
         $dominio = get_option("udet_{$lang_code}_dominio", '');
+        $domain_clean = preg_replace('#^https?://(www\.)?#i', '', $dominio);
+        $domain_clean = preg_replace('#/.*$#', '', $domain_clean);
 
-        $full_subject = $subject . ' ' . $dominio;
+        $full_subject = $subject . ' www.' . $domain_clean;
 
         return 'mailto:' . $email . '?subject=' . rawurlencode($full_subject);
     }
@@ -689,7 +679,7 @@ if (!function_exists('dr_be_dynamic_year_shortcode')) {
     /**
      * Dynamic year shortcode with multilingual support
      * Usage: [dynamic_year]
-     * 
+     *
      * @return string Copyright string with dynamic year and multilingual text
      */
     function dr_be_dynamic_year_shortcode()
@@ -718,11 +708,11 @@ if (!function_exists('dr_be_dynamic_year_shortcode')) {
 
         // Mappa per testi multilingua
         $text_map = [
-            'it' => '- Tutti i diritti riservati. Siti Internet by Francesco Borrelli',
-            'en' => '- All rights reserved. Websites by Francesco Borrelli',
-            'de' => '- Alle Rechte vorbehalten. Websites von Francesco Borrelli',
-            'fr' => '- Tous droits réservés. Sites web par Francesco Borrelli',
-            'es' => '- Todos los derechos reservados. Sitios web por Francesco Borrelli'
+            'it' => '- Tutti i diritti riservati. Siti Internet by <a href="https://www.francescoborrelli.dev" target="_blank">Francesco Borrelli</a>',
+            'en' => '- All rights reserved. Websites by <a href="https://www.francescoborrelli.dev" target="_blank">Francesco Borrelli</a>',
+            'de' => '- Alle Rechte vorbehalten. Websites von <a href="https://www.francescoborrelli.dev" target="_blank">Francesco Borrelli</a>',
+            'fr' => '- Tous droits réservés. Sites web par <a href="https://www.francescoborrelli.dev" target="_blank">Francesco Borrelli</a>',
+            'es' => '- Todos los derechos reservados. Sitios web por <a href="https://www.francescoborrelli.dev" target="_blank">Francesco Borrelli</a>'
         ];
 
         $suffix = $text_map[$lang_code] ?? $text_map['it'];

@@ -4,9 +4,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// Base class for all CBE tags - embedded in this file to avoid loading issues
+// Base class for all DR tags - embedded in this file to avoid loading issues
 abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag {
-    
+
     /**
      * Check if string starts with a given substring (PHP 7.4 compatibility)
      */
@@ -16,7 +16,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         }
         return strpos($haystack, $needle) === 0;
     }
-    
+
     /**
      * Generate email link with automatic subject
      */
@@ -27,7 +27,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         }
 
         $subject = get_option("udet_{$lang_code}_email_subject", '');
-        
+
         // Fallback ai subject predefiniti se non impostato
         if (empty($subject)) {
             $default_subjects = [
@@ -39,11 +39,14 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
             ];
             $subject = $default_subjects[$lang_code] ?? $default_subjects['it'];
         }
-        
+
         $dominio = get_option("udet_{$lang_code}_dominio", '');
-        
-        $full_subject = $subject . ' ' . $dominio;
-        
+        $domain_clean = preg_replace('#^https?://(www\.)?#i', '', $dominio);
+        $domain_clean = preg_replace('#/.*$#', '', $domain_clean);
+        $domain_clean = preg_replace('#^www\.#i', '', $domain_clean);
+
+        $full_subject = $subject . ' www.' . $domain_clean;
+
         return 'mailto:' . $email . '?subject=' . rawurlencode($full_subject);
     }
 
@@ -58,7 +61,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
 
         // Remove all non-numeric characters except +
         $clean_phone = preg_replace('/[^0-9+]/', '', $phone);
-        
+
         // Add +39 if not already present
         if (!$this->str_starts_with($clean_phone, '+')) {
             $clean_phone = '+39' . preg_replace('/^39/', '', $clean_phone);
@@ -78,7 +81,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
 
         // Remove all non-numeric characters except +
         $clean_whatsapp = preg_replace('/[^0-9+]/', '', $whatsapp);
-        
+
         // Add +39 if not already present
         if (!$this->str_starts_with($clean_whatsapp, '+')) {
             $clean_whatsapp = '+39' . preg_replace('/^39/', '', $clean_whatsapp);
@@ -91,6 +94,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
             // Clean domain to extract just the domain name
             $domain_name = preg_replace('#^https?://(www\.)?#i', '', $dominio);
             $domain_name = preg_replace('#/.*$#', '', $domain_name);
+            $domain_name = preg_replace('#^www\.#i', '', $domain_name);
             $message = 'richiesta inviata da www.' . $domain_name;
         }
 
@@ -130,7 +134,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
 
         // Remove all non-numeric characters except + and spaces
         $clean_phone = preg_replace('/[^0-9+\s()]/', '', $phone);
-        
+
         // Add +39 if not already present
         if (!$this->str_starts_with($clean_phone, '+')) {
             $clean_phone = '+39 ' . preg_replace('/^39/', '', $clean_phone);
@@ -144,12 +148,12 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
      */
     protected function get_option_with_fallback($option_key, $lang_code, $default = '') {
         $value = get_option("udet_{$lang_code}_{$option_key}", '');
-        
+
         // If empty and not Italian, try to get Italian value as fallback
         if (empty($value) && $lang_code !== 'it') {
             $value = get_option("udet_it_{$option_key}", '');
         }
-        
+
         return !empty($value) ? $value : $default;
     }
 
@@ -188,11 +192,11 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
     protected function get_form_message($lang_code, $field_key) {
         $option_key = "udet_{$lang_code}_{$field_key}";
         $value = get_option($option_key, '');
-        
+
         if (empty($value)) {
             return '';
         }
-        
+
         // Gestisci il tipo di encoding in base al campo
         if ($field_key === 'form_privacy_message') {
             return $this->sanitize_output($value, 'form_privacy');
@@ -215,7 +219,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         if (function_exists('pll_current_language')) {
             return pll_current_language();
         }
-        
+
         // Fallback to Italian if no multilingual plugin
         return 'it';
     }
@@ -226,12 +230,12 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
     protected function get_auto_language_value($field_key) {
         $current_lang = $this->get_current_language();
         $active_languages = get_option('dr_be_active_languages', ['it']);
-        
+
         // If current language is active, use it
         if (in_array($current_lang, $active_languages)) {
             return get_option("udet_{$current_lang}_{$field_key}", '');
         }
-        
+
         // Otherwise, use the first active language
         $first_lang = $active_languages[0] ?? 'it';
         return get_option("udet_{$first_lang}_{$field_key}", '');
@@ -261,14 +265,14 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         // Add social media profiles
         $social_networks = ['facebook', 'instagram', 'linkedin', 'twitter', 'pinterest'];
         $social_profiles = [];
-        
+
         foreach ($social_networks as $social) {
             $username = get_option("udet_{$lang_code}_social_{$social}", '');
             if (!empty($username)) {
                 $social_profiles[] = $this->generate_social_link($lang_code, $social, $this->get_social_base_url($social));
             }
         }
-        
+
         if (!empty($social_profiles)) {
             $data['sameAs'] = $social_profiles;
         }
@@ -297,13 +301,13 @@ class DR_BE_Multilang_Elementor {
 
     public function __construct($admin_instance) {
         $this->admin_instance = $admin_instance;
-        
+
         // Debug: Log that Elementor integration is being initialized
         // error_log('DR Business Entry: Elementor integration initialized with admin instance: ' . (is_object($admin_instance) ? get_class($admin_instance) : 'null'));
-        
+
         // Declare unified tag classes first
         $this->declare_unified_tag_classes();
-        
+
         // Hook più sicuro per Elementor
         add_action('elementor/dynamic_tags/register', [$this, 'register_dynamic_tags'], 10);
         add_action('elementor/frontend/after_enqueue_styles', [$this, 'enqueue_styles']);
@@ -316,7 +320,7 @@ class DR_BE_Multilang_Elementor {
     public function register_dynamic_tags($dynamic_tags) {
         // Debug: Log the start of tag registration
         // error_log('DR Business Entry: Starting dynamic tag registration...');
-        
+
         // Verifica che Elementor sia disponibile
         if (!class_exists('\Elementor\Core\DynamicTags\Tag')) {
             // error_log('DR Business Entry: Elementor Tag class not available');
@@ -339,7 +343,7 @@ class DR_BE_Multilang_Elementor {
         // error_log('DR Business Entry: Starting tag registration for languages: ' . implode(', ', $active_languages));
         // error_log('DR Business Entry: Data fields count: ' . count($data_fields));
         // error_log('DR Business Entry: Data fields list: ' . implode(', ', array_keys($data_fields)));
-        
+
         // Check specifically for dominio field
         /*
         if (isset($data_fields['dominio'])) {
@@ -353,7 +357,7 @@ class DR_BE_Multilang_Elementor {
         foreach ($active_languages as $lang_code) {
             if (isset($languages[$lang_code])) {
                 $lang_data = $languages[$lang_code];
-                
+
                 // Registra gruppo con controllo errori
                 try {
                     \Elementor\Plugin::$instance->dynamic_tags->register_group(
@@ -372,7 +376,7 @@ class DR_BE_Multilang_Elementor {
                 $this->register_safe_tags($dynamic_tags, $lang_code, $lang_data, $data_fields, $social_networks, $form_fields);
             }
         }
-        
+
         // Debug: Log completion
         // error_log('DR Business Entry: Dynamic tag registration completed');
     }
@@ -380,38 +384,38 @@ class DR_BE_Multilang_Elementor {
     private function register_safe_tags($dynamic_tags, $lang_code, $lang_data, $data_fields, $social_networks, $form_fields) {
         // Debug: log all data fields being processed
         // error_log('DR Business Entry: Processing data fields for ' . $lang_code . ': ' . print_r(array_keys($data_fields), true));
-        
+
         // Register data field tags - create individual tags for each field
         foreach ($data_fields as $field_key => $field_title) {
             try {
                 // Debug: Log each field being processed
                 // error_log('DR Business Entry: Processing field: ' . $field_key . ' (' . $field_title . ') for ' . $lang_code);
-                
+
                 // Special case for dominio: create both TEXT and URL versions
                 if ($field_key === 'dominio') {
                     // Create TEXT version (original dominio field)
-                    $tag_class_name_text = 'DR_BE_Data_Tag_' . ucfirst($lang_code) . '_DominioText';
+                    $tag_class_name_text = 'DR_BE_Tag_' . ucfirst($lang_code) . '_DominioText';
                     $this->create_specific_data_tag_class($tag_class_name_text, 'dominio_text', $field_title . ' (Testo)', $lang_code, $lang_data);
-                    
+
                     $tag_text = new $tag_class_name_text();
                     $dynamic_tags->register($tag_text);
-                    
+
                     // Create URL version
-                    $tag_class_name_url = 'DR_BE_Data_Tag_' . ucfirst($lang_code) . '_DominioUrl';
+                    $tag_class_name_url = 'DR_BE_Tag_' . ucfirst($lang_code) . '_DominioUrl';
                     $this->create_specific_data_tag_class($tag_class_name_url, 'dominio_url', $field_title . ' (Link)', $lang_code, $lang_data);
-                    
+
                     $tag_url = new $tag_class_name_url();
                     $dynamic_tags->register($tag_url);
-                    
+
                     // error_log('DR Business Entry: ✅ DOMINIO registered as both TEXT and URL for ' . $lang_code . ' - Text: ' . $tag_text->get_name() . ' | URL: ' . $tag_url->get_name());
                 } else {
                     // Create a specific tag class for this field
-                    $tag_class_name = 'DR_BE_Data_Tag_' . ucfirst($lang_code) . '_' . ucfirst(str_replace('_', '', $field_key));
+                    $tag_class_name = 'DR_BE_Tag_' . ucfirst($lang_code) . '_' . ucfirst(str_replace('_', '', $field_key));
                     $this->create_specific_data_tag_class($tag_class_name, $field_key, $field_title, $lang_code, $lang_data);
-                    
+
                     $tag = new $tag_class_name();
                     $dynamic_tags->register($tag);
-                    
+
                     // error_log('DR Business Entry: Registered specific data tag ' . $field_key . ' for ' . $lang_code . ' - Type: ' . (strpos($field_key, 'link_') === 0 ? 'URL' : 'TEXT'));
                 }
             } catch (Exception $e) {
@@ -425,7 +429,7 @@ class DR_BE_Multilang_Elementor {
                 // Create a specific tag class for this social network
                 $tag_class_name = 'DR_BE_Social_Tag_' . ucfirst($lang_code) . '_' . ucfirst($social_key);
                 $this->create_specific_social_tag_class($tag_class_name, $social_key, $social_data, $lang_code, $lang_data);
-                
+
                 $tag = new $tag_class_name();
                 $dynamic_tags->register($tag);
                 // error_log('DR Business Entry: Registered specific social tag ' . $social_key . ' for ' . $lang_code);
@@ -440,7 +444,7 @@ class DR_BE_Multilang_Elementor {
                 // Create a specific tag class for this form field
                 $tag_class_name = 'DR_BE_Form_Tag_' . ucfirst($lang_code) . '_' . ucfirst(str_replace('_', '', $field_key));
                 $this->create_specific_form_tag_class($tag_class_name, $field_key, $field_title, $lang_code, $lang_data);
-                
+
                 $tag = new $tag_class_name();
                 $dynamic_tags->register($tag);
                 // error_log('DR Business Entry: Registered specific form tag ' . $field_key . ' for ' . $lang_code);
@@ -460,7 +464,7 @@ class DR_BE_Multilang_Elementor {
         $tag_name = 'user-data-' . $lang_code . '-' . str_replace('_', '-', $field_key);
         $tag_title = addslashes($lang_data['flag'] . ' ' . $field_title);
         $group_name = 'user-data-' . $lang_code;
-        
+
         $categories_code = $this->get_categories_code_for_field($field_key);
         $render_code = $this->get_render_code_for_field($field_key, $lang_code);
         $output_code = $this->get_output_code_for_field($field_key);
@@ -474,34 +478,34 @@ class DR_BE_Multilang_Elementor {
             public function get_name() {
                 return '{$tag_name}';
             }
-            
+
             public function get_title() {
                 return '{$tag_title}';
             }
-            
+
             public function get_group() {
                 return '{$group_name}';
             }
-            
+
             public function get_categories() {
                 {$categories_code}
             }
-            
+
             public function render() {
                 \$lang_code = '{$lang_code}';
                 \$field_key = '{$field_key}';
                 \$option_key = 'udet_' . \$lang_code . '_' . \$field_key;
                 \$value = get_option(\$option_key, '');
-                
-                // error_log('CBE Specific Tag Debug - Class: {$class_name}, Option: ' . \$option_key . ', Value: ' . \$value);
-                
+
+                // error_log('DR Specific Tag Debug - Class: {$class_name}, Option: ' . \$option_key . ', Value: ' . \$value);
+
                 try {
                     {$render_code}
                 } catch (Exception \$e) {
                     // error_log('DR Business Entry: Errore generazione link {$field_key}: ' . \$e->getMessage());
                     \$value = get_option(\$option_key, '');
                 }
-                
+
                 {$output_code}
             }
         }";
@@ -525,27 +529,27 @@ class DR_BE_Multilang_Elementor {
             public function get_name() {
                 return '{$tag_name}';
             }
-            
+
             public function get_title() {
                 return '{$tag_title}';
             }
-            
+
             public function get_group() {
                 return '{$group_name}';
             }
-            
+
             public function get_categories() {
                 return [\Elementor\Modules\DynamicTags\Module::URL_CATEGORY, \Elementor\Modules\DynamicTags\Module::TEXT_CATEGORY];
             }
-            
+
             public function render() {
                 \$lang_code = '{$lang_code}';
                 \$social_key = '{$social_key}';
                 \$base_url = '{$base_url}';
-                
+
                 try {
                     \$value = \$this->generate_social_link(\$lang_code, \$social_key, \$base_url);
-                    // error_log('CBE Social Tag Debug - Social: {$social_key}, Lang: {$lang_code}, Value: ' . \$value);
+                    // error_log('DR Social Tag Debug - Social: {$social_key}, Lang: {$lang_code}, Value: ' . \$value);
                     echo esc_url(\$value);
                 } catch (Exception \$e) {
                     // error_log('DR Business Entry: Errore generazione social link {$social_key}: ' . \$e->getMessage());
@@ -571,27 +575,27 @@ class DR_BE_Multilang_Elementor {
             public function get_name() {
                 return '{$tag_name}';
             }
-            
+
             public function get_title() {
                 return '{$tag_title}';
             }
-            
+
             public function get_group() {
                 return '{$group_name}';
             }
-            
+
             public function get_categories() {
                 return [\Elementor\Modules\DynamicTags\Module::TEXT_CATEGORY];
             }
-            
+
             public function render() {
                 \$lang_code = '{$lang_code}';
                 \$field_key = '{$field_key}';
                 \$option_key = 'udet_' . \$lang_code . '_' . \$field_key;
                 \$value = get_option(\$option_key, '');
-                
-                // error_log('CBE Form Tag Debug - Class: {$class_name}, Option: ' . \$option_key . ', Value: ' . \$value);
-                
+
+                // error_log('DR Form Tag Debug - Class: {$class_name}, Option: ' . \$option_key . ', Value: ' . \$value);
+
                 // Per il campo privacy, mantieni HTML per i link ma decodifica le entità
                 if (\$field_key === 'form_privacy_message') {
                     // Decodifica le entità HTML e permetti i tag di link
@@ -618,7 +622,7 @@ class DR_BE_Multilang_Elementor {
             // error_log('DR Business Entry: Field ' . $field_key . ' set as URL_CATEGORY');
             return 'return [\Elementor\Modules\DynamicTags\Module::URL_CATEGORY];';
         }
-        
+
         // error_log('DR Business Entry: Field ' . $field_key . ' set as TEXT_CATEGORY');
         return 'return [\Elementor\Modules\DynamicTags\Module::TEXT_CATEGORY];';
     }
@@ -634,7 +638,7 @@ class DR_BE_Multilang_Elementor {
         } elseif ($field_key === 'dominio_text' || $field_key === 'dominio_url') {
             return "\$value = get_option('udet_{$lang_code}_dominio', '');";
         }
-        
+
         return "// No special processing needed";
     }
 
@@ -653,17 +657,17 @@ class DR_BE_Multilang_Elementor {
                 ]
             ]);";
         }
-        
+
         // For link fields and dominio_url, output as URL
         if (strpos($field_key, 'link_') === 0 || $field_key === 'dominio_url') {
             return "echo esc_url(\$value);";
         }
-        
+
         // For dominio_text, output as text only
         if ($field_key === 'dominio_text') {
             return "echo esc_html(\$value);";
         }
-        
+
         return "echo esc_html(\$value);";
     }
 
@@ -676,4 +680,4 @@ class DR_BE_Multilang_Elementor {
             '6.5.1'
         );
     }
-} 
+}

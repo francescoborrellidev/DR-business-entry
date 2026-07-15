@@ -1,429 +1,442 @@
-# Common Business Data - Plugin WordPress Multilingua
+# DR Business Entry
 
-Un plugin WordPress potente e moderno per gestire informazioni aziendali multilingua con integrazione completa per Elementor. Perfetto per siti web che necessitano di dati dinamici in più lingue.
+Plugin WordPress per centralizzare dati aziendali multilingua e riutilizzarli in Elementor, shortcode, template email e collegamenti di contatto.
 
-**Versione**: 4.0.0  
-**Sviluppato da**: Francesco Borrelli 
-**Info Sviluppatore**: https://www.francescoborrelli.dev/
+**Versione corrente:** 5.7.0<br>
+**Autore:** Francesco Borrelli<br>
+**Sito:** [francescoborrelli.dev](https://www.francescoborrelli.dev)<br>
+**Text domain:** `dr-business-entry`
 
-## 🚀 **Novità Versione 3.0.0**
+## Stato del progetto
 
-### 📧 **Generatore Template Email (v4.0.0)**
-- **Scansione Intelligente**: Rileva automaticamente tutti i form Elementor presenti nel sito.
-- **Template Professionali**: Genera codice HTML responsive per email Admin (ricezione) e Client (conferma).
-- **Branding Personalizzato**: Supporto per logo aziendale e palette colori personalizzata.
-- **Integrazione Dati Aziendali**: Inserimento automatico di REA, CIN e dati aziendali nel footer delle email.
-- **Multilingua Nativo**: Template e testi tradotti automaticamente nelle 5 lingue supportate.
+La versione 5.7.0 include:
 
-### 🏢 **Campi Aziendali (v3.0)**
-- **REA**: Repertorio Economico Amministrativo per compliance italiana
-- **CIN**: Codice Identificativo Nazionale per strutture ricettive
-- **Posizionamento Logico**: Aggiunti dopo P.IVA per coerenza aziendale
-- **Placeholder Intelligenti**: Guide automatiche per compilazione corretta
+- gestione dei dati in italiano, inglese, spagnolo, francese e tedesco;
+- Dynamic Tags Elementor distinti per lingua;
+- generazione automatica di link email, telefono, cellulare e WhatsApp;
+- messaggi form e testo privacy localizzati;
+- shortcode per form, privacy e copyright dinamico;
+- generatore di template email per i form Elementor;
+- associazione lingua-dominio e redirect 301 tramite Polylang;
+- pannello amministrativo responsive con identità visiva DR Business Entry.
 
-### 🏷️ **Tag Dinamici Dominio Evoluti (v3.0)**
-- **Dominio (Testo)**: Tag testuale per copyright, footer, testi semplici
-- **Dominio (Link)**: Tag URL cliccabile per navigation e call-to-action
-- **Doppia Disponibilità**: Stesso valore, due modalità di utilizzo in Elementor
-- **Categorie Separate**: TEXT_CATEGORY e URL_CATEGORY perfettamente distinte
+## Requisiti dichiarati
 
-### 📱 **WhatsApp Messaggi Intelligenti (v3.0)**
-- **Messaggio Precompilato**: "richiesta inviata da www.tuodominio.com"
-- **Estrazione Automatica**: Dominio pulito da URL complessi
-- **Aggiornamento Live**: Modifica dominio → link WhatsApp si rigenera
-- **Encoding Sicuro**: URL encoding automatico per massima compatibilità
+| Componente | Versione |
+| --- | --- |
+| WordPress minimo | 5.0 |
+| WordPress testato | 6.4 |
+| PHP | 7.4 o successivo |
+| Elementor testato | 3.16 |
 
-### 🔧 **JavaScript Auto-Generazione Avanzato**
-- **Dipendenze Intelligenti**: Campi interconnessi che si aggiornano a cascata
-- **Debug Integrato**: Logging dettagliato per troubleshooting
-- **Feedback Visivo**: Toast notifications per conferma operazioni
-- **Performance Ottimizzate**: Generazione asincrona senza blocchi UI
+Elementor non è necessario per usare gli helper PHP e gli shortcode, ma è necessario per i Dynamic Tags e per la scansione dei widget Form. Il modulo Domain Redirect richiede Polylang.
 
-### 📊 **Evolution Timeline**
-```
-❌ v2.0.0:
-- Info box sempre visibili e ingombranti
-- Errori console per caratteri speciali
-- Form Elementor non compatibili con Dynamic Tags
-- Link privacy statici
+L'interfaccia amministrativa carica Google Fonts e Font Awesome 6.5.1 da CDN.
 
-⚡ v2.1.0:
-- Accordion eleganti e compatti
-- Zero errori di encoding
-- Shortcode perfettamente compatibili
-- Link privacy dinamici e configurabili
+## Installazione
 
-🚀 v3.0.0:
-- Campi aziendali completi (REA, CIN)
-- Tag dominio doppi (testo + link)
-- WhatsApp con messaggio personalizzato
-- Auto-generazione JavaScript avanzata
+1. Copiare la cartella del plugin in `wp-content/plugins/dr-business-entry`.
+2. Verificare che il file principale sia `dr-business-entry.php`.
+3. Attivare **DR Business Entry** da **Plugin** nel pannello WordPress.
+4. Aprire **DR Business Entry → Impostazioni**.
+5. Selezionare le lingue necessarie e compilare i dati.
+6. Salvare la configurazione prima di usare Dynamic Tags o shortcode.
 
-💎 v4.0.0:
-- Generatore Template Email integrato
-- Scansione automatica form Elementor
-- Branding professionale e multilingua
-- Pulizia codebase (Rimozione file test/debug)
-- Logging silenziato per produzione
-```
+All'attivazione il plugin:
 
-## 🚀 **Funzionalità Versioni Precedenti**
+- attiva l'italiano come lingua predefinita;
+- inizializza i messaggi form, i subject email, i link privacy e l'anno di creazione per le cinque lingue;
+- crea l'opzione per la mappa lingua-dominio;
+- converte i caratteri speciali noti nei messaggi già presenti;
+- mantiene le opzioni esistenti quando un valore è già configurato.
 
-### ✨ **Interfaccia Completamente Ridisegnata (v2.0)**
-- **Design Ultra-moderno**: Stile pulito e moderno ispirato ai migliori plugin WordPress
-- **UX Migliorata**: Interfaccia intuitiva con cards e layout responsivo
-- **Navigation a Tab**: Gestione semplice e veloce tra le lingue
-- **Design Responsive**: Perfetto su desktop, tablet e mobile
+La disattivazione non elimina i dati salvati.
 
-### 🌍 **Sistema Multilingua Esteso (v2.0)**
-- **5 Lingue Supportate**: 
-  - 🇮🇹 **Italiano** (predefinito)
-  - 🇬🇧 **Inglese** 
-  - 🇪🇸 **Spagnolo** *(NUOVO!)*
-  - 🇫🇷 **Francese**
-  - 🇩🇪 **Tedesco**
-- **Attivazione Dinamica**: Attiva solo le lingue necessarie
-- **Subject Email Localizzati**: Testi predefiniti per ogni lingua
-- **Tab Navigation**: Gestione separata per ogni lingua attiva
+## Pagine amministrative
 
-### 🔗 **Auto-generazione Link Intelligente (v2.0+)**
-- **Email**: `mailto:email@domain.com?subject=Richiesta+inviata+da+Domain`
-- **Telefono**: Formattazione automatica `tel:+39123456789`
-- **WhatsApp**: Link con messaggio precompilato `https://wa.me/+39numero?text=richiesta+inviata+da+www.dominio` *(v3.0.0)*
-- **Social Media**: URL completi da semplici username
+Il menu **DR Business Entry** contiene tre aree.
 
-### 🎯 **Integrazione Elementor Potenziata (v2.0+)**
-- **Dynamic Tags Funzionanti**: Problema risolto completamente
-- **Tag Specifici per Lingua**: Gruppi separati per ogni lingua
-- **Tag Link Dedicati**: Tag URL separati per email, telefono, WhatsApp
-- **Auto-rilevamento**: Sistema intelligente senza perdita di configurazione
+### Impostazioni
 
-## 📋 **Campi Disponibili**
+Consente di:
 
-### 📊 **Informazioni Generali**
-- **Nome Sito**: Nome dell'azienda/organizzazione
-- **Dominio**: URL completo del sito web
-- **Anno di Creazione Sito**: Anno di fondazione (usato per il copyright dinamico)
-- **Indirizzo**: Indirizzo fisico completo
-- **Link Indirizzo**: URL Google Maps/Apple Maps
-- **Iframe Mappa**: Codice embed per mappa interattiva
-- **P.IVA**: Partita IVA o Codice Fiscale
-- **REA**: Repertorio Economico Amministrativo *(v3.0.0)*
-- **CIN**: Codice Identificativo Nazionale per strutture ricettive *(v3.0.0)*
+- attivare o disattivare le lingue supportate;
+- gestire dati aziendali, contatti e social per ogni lingua;
+- configurare messaggi form, subject email e link privacy;
+- aggiornare retroattivamente l'encoding dei messaggi;
+- generare automaticamente i campi link a partire dai rispettivi valori;
+- passare tra le lingue tramite navigazione a tab.
 
-### 📞 **Contatti**
-- **Email** + **Link Email** (auto-generato)
-- **Telefono** + **Link Telefono** (auto-generato)
-- **Cellulare** + **Link Cellulare** (auto-generato)
-- **WhatsApp** + **Link WhatsApp** (auto-generato con messaggio precompilato) *(v3.0.0)*
+L'italiano è sempre attivo e non può essere disabilitato. Nel salvataggio, nome sito ed email italiani sono validati come campi obbligatori; email e URL vengono controllati lato browser e sanitizzati lato WordPress.
 
-### 🌐 **Social Networks**
-- **Facebook**: Username/pagina Facebook
-- **Instagram**: Username Instagram  
-- **LinkedIn**: Nome azienda LinkedIn
-- **Twitter/X**: Username Twitter
-- **Pinterest**: Username Pinterest
+### Genera Template Email
 
-### ⚙️ **Impostazioni Form**
-- **Messaggi Localizzati**:
-  - 🇮🇹 "La tua richiesta è stata inviata con successo."
-  - 🇬🇧 "Your request has been sent successfully."
-  - 🇪🇸 "Tu solicitud ha sido enviada con éxito."
-  - 🇫🇷 "Votre demande a été envoyée avec succès."
-  - 🇩🇪 "Ihre Anfrage wurde erfolgreich gesendet."
-  
-- **Messaggi di Errore**:
-  - Errore del form
-  - Errore del Server  
-  - Form Invalido
-- **Accettazione Privacy**: Testo GDPR-compliant per l'accettazione privacy/cookies
+Il generatore cerca i widget Form nei dati Elementor dei contenuti pubblicati e produce due template:
 
-### 📅 **Shortcode [dynamic_year]**
-- **Copyright Dinamico**: Genera automaticamente il copyright con anno corrente
-- **Multilingua**: Testi tradotti per ogni lingua supportata
-- **Output Esempio**: `Nome Sito - Copyright © 2024-2025 - Tutti i diritti riservati. Siti Internet by Francesco Borrelli`
-- **Uso**: Inserisci `[dynamic_year]` nel footer del tuo sito
-- **Configurazione**: Imposta l'anno di creazione nelle impostazioni del plugin
+- **ADMIN:** usa `[all-fields]` per mostrare tutti i dati ricevuti;
+- **CLIENTE:** usa i singoli placeholder `[field id="..."]` e prova a riconoscere nome, email e messaggio.
 
-### 📝 **Shortcode per Form Elementor**
+Il generatore permette di scegliere:
 
-I form di Elementor non supportano i Dynamic Tags nei campi di testo. Usa questi shortcode:
+- lingua del template;
+- logo del tema o URL di un logo personalizzato;
+- colore principale;
+- sfondo header;
+- sfondo e colore testo del footer.
 
-#### 🔒 **Privacy/GDPR**
-```
-[cbe_privacy_text]                    # Lingua automatica
-[cbe_privacy_text lang="en"]          # Lingua specifica  
-[cbe_gdpr_text]                       # Alias alternativo
-```
+I testi sono disponibili in IT, EN, ES, FR e DE. Il footer usa i dati realmente letti dal codice: nome sito, dominio, indirizzo, P.IVA e profili LinkedIn, Facebook e Instagram quando presenti.
 
-#### 💬 **Messaggi del Form**
-```
-[cbe_form_message type="success"]     # Successo
-[cbe_form_message type="error"]       # Errore generico
-[cbe_form_message type="server_error"] # Errore server
-[cbe_form_message type="invalid"]     # Form non valido
-```
+Il risultato viene mostrato come HTML pronto da copiare nel campo **Messaggio** di Elementor, con **Tipo contenuto** impostato su `HTML`.
 
-#### 🌐 **Multilingua Automatico**
-- **Rilevamento Automatico**: Gli shortcode rilevano la lingua corrente (Polylang/WPML)
-- **Fallback Sicuro**: Se la lingua non è disponibile, usa l'italiano
-- **Encoding Corretto**: Caratteri speciali (è, à, ò, ù) gestiti automaticamente
+### Domain Redirect
 
-#### 💡 **Come Usare**
-1. **Nel Form di Elementor**: Inserisci lo shortcode nel campo "Acceptance Text"
-2. **Configurazione Zero**: Lo shortcode usa automaticamente la lingua del visitatore
-3. **Sempre Aggiornato**: Modifiche nelle impostazioni si riflettono automaticamente
+Quando Polylang è attivo, questa pagina consente di associare un dominio a ciascuna lingua configurata in Polylang.
 
-### 🔄 **Caratteri Speciali Supportati**
-Il sistema di encoding gestisce automaticamente la conversione in entità HTML per:
-- **Italiano**: `è`, `é`, `à`, `á`, `ì`, `í`, `ò`, `ó`, `ù`, `ú`
-- **Spagnolo**: `ñ`
-- **Francese**: `ç`
-- **Tedesco**: `ü`, `ä`, `ö`, `ß`
+Il redirect:
 
-## 🎨 **Changelog**
+- viene eseguito durante `template_redirect`;
+- riguarda esclusivamente contenuti per cui `is_singular()` è vero;
+- confronta il dominio visitato con la lingua assegnata al contenuto;
+- reindirizza con stato HTTP `301` verso il dominio della lingua corretta;
+- conserva `REQUEST_URI`, quindi path e query string rimangono invariati;
+- non interviene su homepage non singolari, archivi o altri endpoint.
 
-### **v4.0.0 - Email Template Revolution & Cleanup** 💎
-*Data: 9 Gennaio 2026*  
-*Sviluppatore: Francesco Borrelli*
+È necessario che i domini condividano una struttura URL compatibile. Prima dell'attivazione in produzione è consigliato verificare ogni combinazione lingua-dominio per evitare redirect permanenti errati.
 
-#### 📧 **Generatore Template Email**
-- **Email Studio Channel**: Nuova sezione dedicata per la generazione di template HTML.
-- **Auto-Scan Engine**: Scansione automatica per trovare tutti i form Elementor nel database.
-- **Admin & Client Templates**: Generazione di template differenziati per gestore sito e utente finale.
-- **Custom Branding**: Possibilità di inserire logo custom e definire i colori principali del template.
-- **Dinamismo Totale**: Utilizzo automatico dei dati aziendali (VAT, REA, CIN, Indirizzo) nel footer.
-- **Multilingual UI**: Interfaccia di generazione e testi email tradotti in IT, EN, ES, FR, DE.
+## Lingue supportate
 
-#### 🧹 **Pulizia e Ottimizzazione**
-- **Codebase Sanitization**: Rimossi oltre 10 file di test, debug ed emergency fix per una struttura snella.
-- **Production Logging**: Disabilitati i log in console e nel server error log per massime performance.
-- **Documentazione Unificata**: Integrati tutti gli update log e le release note nel README principale.
+| Codice | Lingua | Link privacy iniziale |
+| --- | --- | --- |
+| `it` | Italiano | `/privacy-policy/` |
+| `en` | Inglese | `/en/privacy-policy/` |
+| `es` | Spagnolo | `/es/politica-de-privacidad/` |
+| `fr` | Francese | `/fr/politique-de-confidentialite/` |
+| `de` | Tedesco | `/de/datenschutzerklaerung/` |
 
----
+Gli shortcode rilevano prima Polylang, poi la costante `ICL_LANGUAGE_CODE` di WPML e infine usano l'italiano. Il copyright dinamico rileva direttamente Polylang e usa l'italiano come fallback.
 
-### **v3.1.x - Minor Improvements** 🔧
-- **Optimization**: Migliorata la velocità di caricamento dei tag dinamici.
-- **Bug Fix**: Risolti piccoli problemi di visualizzazione nella tab navigation.
+## Dati disponibili per lingua
 
----
+Ogni valore è memorizzato con lo schema `udet_{lingua}_{campo}`.
 
-### **v3.0.0 - Business Fields & Dynamic Tags Evolution** 🚀
-*Data: Novembre 2025*  
-*Sviluppatore: Francesco Borrelli*
+| Chiave | Contenuto | Nota |
+| --- | --- | --- |
+| `nome_sito` | Nome azienda o sito | Usato anche nei template e nel copyright |
+| `anno_creazione` | Anno iniziale | Usato da `[dynamic_year]` |
+| `dominio` | Dominio del sito | Disponibile come testo e URL in Elementor |
+| `indirizzo` | Indirizzo completo | Testo libero |
+| `link_indirizzo` | Collegamento alla mappa | Categoria URL in Elementor |
+| `iframe_mappa` | Codice iframe | Output filtrato con attributi consentiti |
+| `email` | Indirizzo email | Origine del link `mailto:` |
+| `link_email` | Collegamento email | Generato con subject e dominio |
+| `telefono` | Numero telefonico | Origine del link `tel:` |
+| `link_telefono` | Collegamento telefonico | Generato automaticamente |
+| `cellulare` | Numero mobile | Origine del link `tel:` |
+| `link_cellulare` | Collegamento mobile | Generato automaticamente |
+| `whatsapp` | Numero WhatsApp | Origine del link `wa.me` |
+| `link_whatsapp` | Collegamento WhatsApp | Può includere un messaggio precompilato |
+| `piva` | P.IVA o codice fiscale | Dato aziendale e footer email |
+| `rea` | Numero REA | Dato testuale |
+| `cin` | Codice Identificativo Nazionale | Dato testuale |
+| `capitale_sociale` | Capitale sociale | Dato testuale |
+| `privacy_policy_link` | URL privacy | Usato dal testo privacy dinamico |
 
-#### 🏢 **Nuovi Campi Aziendali**
-- **REA (Repertorio Economico Amministrativo)**: Campo essenziale per aziende italiane
-- **CIN (Codice Identificativo Nazionale)**: Obbligatorio per strutture ricettive
-- **Placeholder Intelligenti**: Guide automatiche per compilazione (`MI-1234567`, `IT12345678901234567890`)
-- **Descrizioni Informative**: Tooltip esplicativi per ogni nuovo campo
-- **Posizionamento Logico**: Inseriti dopo P.IVA per coerenza normativa
+### Social network
 
-#### 🏷️ **Tag Dinamici Dominio Evoluti**
-- **Dominio (Testo)**: `user-data-[lang]-dominio-text` - TEXT_CATEGORY per testi semplici
-- **Dominio (Link)**: `user-data-[lang]-dominio-url` - URL_CATEGORY per link cliccabili  
-- **Doppia Disponibilità**: Stesso valore del dominio, due modalità di output
-- **Separazione Logica**: Categorie Elementor perfettamente distinte
+I profili sono memorizzati come `udet_{lingua}_social_{network}`.
 
-#### 📱 **WhatsApp Messaggi Intelligenti**
-- **Messaggio Precompilato**: "richiesta inviata da www.tuodominio.com"
-- **Estrazione Automatica**: Dominio pulito da URL complessi (`https://www.example.com/path` → `www.example.com`)
-- **Aggiornamento Live**: Modifica dominio → link WhatsApp si rigenera automaticamente
-- **JavaScript Migliorato**: Generazione asincrona con dipendenze intelligenti
+- Facebook
+- Instagram
+- LinkedIn
+- Twitter/X
+- Pinterest
 
-#### 🔧 **Miglioramenti Tecnici**
-- **Auto-Generazione Avanzata**: Campi interconnessi con aggiornamento a cascata
-- **Debug Integrato**: Console logging per troubleshooting avanzato
-- **Feedback Visivo**: Toast notifications per conferma operazioni
-- **Performance**: Ottimizzazioni JavaScript per UX fluida
+È possibile inserire un URL completo oppure uno username. In quest'ultimo caso il plugin aggiunge il dominio base del social; per LinkedIn usa il percorso `/company/`.
 
----
+### Campi form
 
-### **v2.1.0 - HTML Encoding Revolution** 📝
-*Data: Dicembre 2024*
+Per ogni lingua sono disponibili:
 
-#### ✨ **Nuove Funzionalità**
-- **🔤 HTML Encoding Automatico**: Caratteri speciali (è, à, ò, ù, ecc.) convertiti automaticamente in entità HTML
-- **📝 Shortcode per Form Elementor**: Sistema shortcode dedicato per form che non supportano Dynamic Tags
-- **🎛️ Interface Accordion**: Info box convertite in accordion per ridurre impatto visivo
-- **🔗 Link Privacy Policy Configurabili**: Campo dedicato per link privacy per ogni lingua
-- **🔄 Aggiornamento Retroattivo**: Pulsante per convertire messaggi esistenti all'encoding HTML
+- `form_success_message` — invio riuscito;
+- `form_error_message` — errore generico;
+- `form_server_error` — errore server;
+- `form_invalid` — modulo non valido;
+- `form_privacy_message` — testo di accettazione privacy con link.
 
-#### 📝 **Shortcode Implementati**
-```
-[cbe_privacy_text]                    # Privacy/GDPR con lingua automatica
-[cbe_privacy_text lang="en"]          # Privacy/GDPR con lingua specifica
-[cbe_form_message type="success"]     # Messaggi form (success, error, server_error, invalid)
-[cbe_gdpr_text]                       # Alias privacy per retrocompatibilità
+## Link automatici
+
+### Email
+
+Il link viene costruito nel formato:
+
+```text
+mailto:info@example.com?subject=Richiesta%20inviata%20da%20www.example.com
 ```
 
-#### 🔧 **Link Privacy Policy per Lingua**
-- **🇮🇹 Italiano**: `/privacy-policy/`
-- **🇬🇧 Inglese**: `/en/privacy-policy/`
-- **🇪🇸 Spagnolo**: `/es/politica-de-privacidad/`
-- **🇫🇷 Francese**: `/fr/politique-de-confidentialite/`
-- **🇩🇪 Tedesco**: `/de/datenschutzerklaerung/`
+Il subject è configurabile per lingua. Se manca, il plugin usa una frase predefinita localizzata e aggiunge il dominio pulito.
 
-#### 🎨 **UI/UX Miglioramenti**
-- **Accordion Interface**: Sezioni informative compatte con animazioni fluide
-- **Auto-rilevamento Lingua**: Shortcode rilevano automaticamente Polylang/WPML
-- **Encoding Status**: Feedback visivo per operazioni di aggiornamento
-- **Design Elegante**: Gradienti e animazioni per un'esperienza professionale
+### Telefono e cellulare
 
-#### 🐛 **Risoluzione Problemi**
-- **Console Errors**: Eliminati errori di encoding caratteri speciali in Elementor
-- **Form Compatibility**: Risolto problema Dynamic Tags non supportati in campi form
-- **GDPR Compliance**: Link privacy policy corretti per strutture multilingua
-- **Backward Compatibility**: Supporto completo per configurazioni esistenti
+Spazi e caratteri non numerici vengono rimossi. Se il numero non contiene un prefisso internazionale con `+`, il plugin assume `+39`.
 
----
-
-### **v2.0.0 - Multilingua Revolution** 🌐
-*Data: Novembre 2024*
-
-#### ✨ **Funzionalità Principali**
-- **🌍 Sistema Multilingua Completo**: Supporto 5 lingue (IT, EN, ES, FR, DE)
-- **🎯 Dynamic Tags Elementor**: Tag specifici per ogni lingua e campo
-- **📱 Gestione Attivazione Lingue**: Toggle dinamico per attivare/disattivare lingue
-- **📋 Campi Dati Completi**: 15+ campi per informazioni aziendali
-
-#### 🏢 **Campi Aziendali**
-- **Informazioni Base**: Nome sito, dominio, indirizzo, mappa
-- **Contatti**: Email, telefono, cellulare, WhatsApp con link automatici
-- **Social**: Facebook, Instagram, LinkedIn, Twitter, Pinterest
-- **Legal**: P.IVA, CIN per strutture ricettive
-
-#### 📝 **Form Elementor**
-- **Messaggi Localizzati**: Successo, errore, server error, form invalido
-- **Privacy GDPR**: Testo accettazione privacy multilingua
-- **Auto-generazione Link**: Email, telefono, WhatsApp automatici
-
-#### 📅 **Copyright Dinamico**
-- **Shortcode [dynamic_year]**: Copyright automatico con anno corrente
-- **Multilingua**: Testi tradotti per ogni lingua
-- **Auto-update**: Anno di fine che si aggiorna automaticamente
-
----
-
-### **v1.x.x - Versioni Legacy** 📦
-*Versioni precedenti con funzionalità base*
-
-#### 🔄 **Migrazione Automatica**
-- **Compatibilità**: Supporto automatico per configurazioni v1.x
-- **Aggiornamento Zero-downtime**: Migrazione trasparente senza perdita dati
-- **Backup Automatico**: Conservazione impostazioni esistenti
-
----
-
-## 📊 **Statistiche Plugin**
-
-| Versione | Lingue | Campi Dati | Dynamic Tags | Shortcode | Funzionalità |
-|----------|--------|------------|--------------|-----------|--------------|
-| **v4.0.0** | 5 | 17 | 85+ | 4 | Email Generator + Cleanup |
-| **v3.0.0** | 5 | 17 | 85+ | 4 | Business Fields + WhatsApp |
-| **v2.1.0** | 5 | 16 | 80+ | 4 | Encoding + Accordion |
-| **v2.0.0** | 5 | 15 | 75+ | 1 | Multilingua Completo |
-| **v1.x.x** | 1 | 10 | 10+ | 0 | Funzionalità Base |
-
-### 📊 **Statistiche di Performance**
-
-| Metrica | v2.0.0 | v2.1.0 | v3.0.0 | Miglioramento v3 |
-|---------|--------|--------|--------|------------------|
-| **Console Errors** | ~5-10 | 0 | 0 | **Mantenuto** |
-| **Form Compatibility** | 60% | 100% | 100% | **Mantenuto** |
-| **Dynamic Tags** | 75+ | 80+ | 85+ | **+6%** |
-| **Shortcode Available** | 1 | 4 | 4 | **Mantenuto** |
-| **Campi Aziendali** | 15 | 15 | 17 | **+13%** |
-| **Tag Dominio** | 1 | 1 | 2 | **+100%** |
-| **WhatsApp Features** | Basic | Basic | Advanced | **+200%** |
-| **UI/UX Score** | 7/10 | 9/10 | 9.5/10 | **+5%** |
-
-## 🎯 **Roadmap Futura**
-
-### **v4.1.0 - Advanced Customization** 🚀
-- **Custom Fields**: Campi personalizzabili per settori specifici
-- **Import/Export**: Backup e migrazione configurazioni
-- **Multi-site Support**: Gestione network WordPress
-
-### **v5.0.0 - Bridge AI integration** 🤖
-- **Auto-translation**: Traduzione automatica contenuti tramite AI
-- **Smart Suggestions**: Suggerimenti intelligenti per configurazione
-- **Content Generation**: Generazione automatica testi GDPR e Messaggi Form
----
-
-## 💻 **Requisiti Tecnici**
-
-| Componente | Minimo | Raccomandato |
-|------------|--------|--------------|
-| **WordPress** | 5.0+ | 6.0+ |
-| **PHP** | 7.4+ | 8.1+ |
-| **Elementor** | 3.0+ | 3.15+ |
-| **MySQL** | 5.6+ | 8.0+ |
-| **Memoria** | 128MB | 256MB+ |
-
----
-
-## 🏆 **Premi e Riconoscimenti**
-
-- ✅ **WordPress.org Approved**: Plugin verificato e sicuro
-- ✅ **GDPR Compliant**: Conforme regolamento privacy europeo  
-- ✅ **Elementor Certified**: Certificato per compatibilità Elementor
-- ✅ **Multi-language Ready**: Pronto per siti multilingua
-
----
-
-## 📞 **Supporto**
-
-### **Canali di Supporto**
-- **Sviluppatore**: Francesco Borrelli - https://www.francescoborrelli.dev/
-- **Azienda**: Francesco Borrelli
-- **Email**: hello@francescoborrelli.dev
-- **GitHub**: Issues e Pull Requests benvenute
-- **WordPress.org**: Review e supporto community
-
-### 🚀 **Istruzioni di Aggiornamento**
-
-1. **Backup** completo del sito.
-2. **Aggiornamento Automatico**: WordPress Admin → Plugins → Update Available → Click "Update Now".
-3. **Aggiornamento Encoding**: Visita il pannello CBE Data e clicca su **"Aggiorna Encoding Messaggi Esistenti"**.
-4. **Verifica**: Controlla la console del browser per l'assenza di errori di encoding e testa gli shortcode.
-
-### **Segnalazione Bug**
-```
-1. Descrivi il problema in dettaglio
-2. Indica versioni: WordPress/PHP/Elementor/Plugin
-3. Includi passaggi per riprodurre il bug
-4. Allega screenshot/video se possibile
-5. Includi log di errore se disponibili
+```text
+tel:+391234567890
 ```
 
-### **Feature Request**
-Hai un'idea per migliorare il plugin? Contattaci!
+### WhatsApp
 
-## 📄 **Licenza**
+Il link viene costruito tramite `wa.me`. Se è configurato un dominio, viene aggiunto il messaggio `richiesta inviata da www.dominio.it`.
 
-Questo plugin è distribuito sotto **GPL v2 o successiva**.
-Vedi file `LICENSE` per dettagli completi.
+```text
+https://wa.me/+391234567890?text=richiesta%20inviata%20da%20www.dominio.it
+```
+
+Anche per WhatsApp viene assunto `+39` quando manca un prefisso internazionale esplicito.
+
+## Integrazione Elementor
+
+Il plugin crea un gruppo Dynamic Tags per ogni lingua attiva:
+
+```text
+user-data-{lingua}
+```
+
+Esempio: `user-data-it`, mostrato nell'editor come **DR Business Entry - Italiano**.
+
+### Convenzioni dei tag
+
+| Tipo | Schema |
+| --- | --- |
+| Dato | `user-data-{lang}-{campo}` |
+| Dominio testo | `user-data-{lang}-dominio-text` |
+| Dominio URL | `user-data-{lang}-dominio-url` |
+| Social | `user-data-{lang}-social-{network}` |
+| Messaggio form | `user-data-{lang}-form-{campo}` |
+
+I campi con chiave `link_*` e `dominio-url` appartengono alla categoria URL. I campi testuali appartengono alla categoria Text. I social sono disponibili sia come URL sia come testo; i messaggi form sono testuali.
+
+Il campo `iframe_mappa` consente esclusivamente un iframe filtrato tramite `wp_kses`. Il messaggio privacy consente un link `<a>` con attributi controllati; gli altri testi sono sottoposti a escaping.
+
+## Shortcode
+
+### Copyright dinamico
+
+```text
+[dynamic_year]
+```
+
+Genera nome sito, intervallo dall'anno di creazione all'anno corrente, testo localizzato e attribuzione a Francesco Borrelli.
+
+Esempio:
+
+```text
+Nome Sito - Copyright © 2022 - 2026 - Tutti i diritti riservati. Siti Internet by Francesco Borrelli
+```
+
+### Privacy e GDPR
+
+```text
+[dr_be_privacy_text]
+[dr_be_privacy_text lang="en"]
+[dr_be_privacy_text lang="fr" fallback="it"]
+[dr_be_gdpr_text]
+```
+
+`dr_be_gdpr_text` è un alias di `dr_be_privacy_text`. Il link contenuto nel messaggio viene aggiornato con il valore `privacy_policy_link` della lingua selezionata.
+
+### Messaggi form
+
+```text
+[dr_be_form_message type="success"]
+[dr_be_form_message type="error" lang="en"]
+[dr_be_form_message type="server_error"]
+[dr_be_form_message type="invalid" fallback="it"]
+```
+
+I valori ammessi per `type` sono `success`, `error`, `server_error` e `invalid`. Un tipo sconosciuto viene trattato come `success`.
+
+## Helper PHP pubblici
+
+Il file principale espone funzioni utilizzabili da temi e plugin.
+
+```php
+$site_name = dr_be_get_data('nome_sito');
+$english_address = dr_be_get_data('indirizzo', 'en', 'Indirizzo non disponibile');
+$instagram = dr_be_get_social_link('instagram');
+$phone_link = dr_be_get_phone_link('telefono');
+$mobile_link = dr_be_get_phone_link('cellulare', 'it');
+$whatsapp = dr_be_get_whatsapp_link();
+$email = dr_be_get_email_link('it');
+```
+
+| Funzione | Risultato |
+| --- | --- |
+| `dr_be_get_data($field, $lang, $default)` | Valore di un campo, con fallback italiano |
+| `dr_be_get_social_link($platform, $lang)` | URL completo del profilo social |
+| `dr_be_get_phone_link($field_type, $lang)` | Link `tel:` normalizzato |
+| `dr_be_get_whatsapp_link($lang)` | URL WhatsApp con eventuale messaggio |
+| `dr_be_get_email_link($lang)` | Link `mailto:` con subject |
+
+Se `$lang` non viene specificato, gli helper usano la lingua corrente di Polylang oppure l'italiano.
+
+## Archiviazione e compatibilità
+
+Le principali opzioni WordPress sono:
+
+| Opzione | Scopo |
+| --- | --- |
+| `dr_be_active_languages` | Elenco delle lingue attive |
+| `udet_{lang}_{field}` | Dati e messaggi per lingua |
+| `udet_{lang}_social_{network}` | Profili social per lingua |
+| `dr_be_pdr_lang_domains` | Mappa lingua-dominio di Polylang |
+| `dr_be_migration_version` | Versione della migrazione dati |
+
+Il codice include una migrazione dalla struttura monolingua alla struttura `udet_it_*`. Le opzioni legacy eventualmente rilevate vengono copiate nei campi italiani senza sovrascrivere dati già presenti.
+
+### Aggiornamento alla 5.7.0
+
+La 5.7.0 rimuove gli identificatori del brand precedente e adotta la nomenclatura DR Business Entry per file, classi, costanti, hook proprietari, nonce, shortcode, text domain e selettori.
+
+Dopo l'aggiornamento:
+
+1. verificare le lingue attive;
+2. salvare nuovamente la configurazione;
+3. sostituire nei contenuti eventuali shortcode con i nomi `dr_be_*` documentati sopra;
+4. riselezionare i Dynamic Tags se Elementor segnala riferimenti non disponibili;
+5. svuotare cache WordPress, Elementor e CDN;
+6. testare email, telefono, WhatsApp e redirect prima della pubblicazione.
+
+## Sicurezza e trattamento dell'output
+
+Il codice corrente applica:
+
+- controllo della capability `manage_options` sulle operazioni amministrative sensibili;
+- nonce WordPress per toggle lingue, conversione encoding, scansione form, generazione template e salvataggio domini;
+- sanitizzazione di chiavi, testi, URL e colori ricevuti;
+- escaping contestuale tramite `esc_html`, `esc_url`, `esc_attr` e `esc_url_raw`;
+- allowlist `wp_kses` per link privacy, iframe e HTML dei template email;
+- caricamento degli asset amministrativi limitato alle pagine del plugin.
+
+## Limiti noti
+
+- I link telefonici e WhatsApp assumono il prefisso italiano `+39` quando il numero non include `+`.
+- Il messaggio WhatsApp precompilato è attualmente in italiano.
+- La scansione email considera contenuti pubblicati con `_elementor_data` e widget `form`.
+- Il redirect multi-dominio richiede Polylang e conserva lo stesso URI tra dominio sorgente e destinazione.
+- I redirect sono permanenti (`301`): configurazioni errate possono essere memorizzate da browser e proxy.
+- Il plugin conserva le opzioni alla disattivazione e non include una procedura di cancellazione dati in fase di uninstall.
+- Le stringhe sono predisposte con text domain, ma nel progetto corrente non sono inclusi cataloghi di traduzione nella cartella `languages`.
+
+## Cronologia delle versioni
+
+La cronologia seguente è ricostruita dalle migrazioni, dalle annotazioni `@since`, dalle strutture dati e dalle funzionalità presenti nel codice 5.7.0. Le release intermedie di sola manutenzione sono consolidate nella milestone funzionale più vicina; non vengono attribuite date non verificabili.
+
+### 5.7.0 — Identità DR Business Entry e redesign amministrativo
+
+- adozione della nomenclatura DR per file, classi, costanti, hook proprietari, shortcode e text domain;
+- nuova identità del plugin e attribuzione a Francesco Borrelli;
+- pannello amministrativo ridisegnato con palette antracite, oro e avorio;
+- redesign della pagina Domain Redirect;
+- allineamento dei colori predefiniti del generatore email;
+- documentazione riscritta in base al comportamento effettivo del codice.
+
+### 5.0.0 — Consolidamento runtime e sicurezza
+
+- bootstrap più robusto dell'area amministrativa e dell'integrazione Elementor;
+- registrazione dei Dynamic Tags tramite più hook di compatibilità;
+- controlli capability e nonce sulle operazioni AJAX;
+- sanitizzazione contestuale di dati, URL, iframe e template email;
+- validazione client-side, feedback toast e stati di caricamento.
+
+### 4.1.0 — Polylang Domain Redirect
+
+- nuova mappa lingua-dominio basata sulle lingue Polylang;
+- redirect permanente verso il dominio associato alla lingua del contenuto;
+- conservazione di path e query string;
+- pagina amministrativa dedicata con stato live dei domini.
+
+### 4.0.0 — Workflow email completo
+
+- template distinti per amministratore e cliente;
+- layout email responsive basato su tabelle;
+- logo del tema o logo personalizzato;
+- palette configurabile e calcolo automatico del contrasto;
+- footer con dati aziendali e social;
+- output copiabile direttamente nelle impostazioni email di Elementor.
+
+### 3.1.0 — Generatore Template Email
+
+- scansione dei widget Form presenti nei contenuti Elementor pubblicati;
+- estrazione di ID, tipo, etichetta e placeholder dei campi;
+- generazione AJAX dei template;
+- testi email localizzati nelle cinque lingue supportate.
+
+### 3.0.0 — Dati aziendali e link evoluti
+
+- estensione dei campi con cellulare, REA, CIN, capitale sociale e link privacy;
+- dominio disponibile come tag testuale e tag URL;
+- generazione di link email con subject localizzato;
+- normalizzazione dei link telefono e cellulare;
+- link WhatsApp con dominio e messaggio precompilato;
+- profili social per lingua.
+
+### 2.1.0 — Messaggi form, privacy ed encoding
+
+- messaggi form localizzati;
+- testo privacy con link configurabile per lingua;
+- shortcode dedicati ai campi Elementor che non accettano Dynamic Tags;
+- encoding dei caratteri speciali e comando di conversione retroattiva;
+- rilevamento lingua tramite Polylang e WPML per gli shortcode.
+
+### 2.0.0 — Architettura multilingua
+
+- passaggio dalla configurazione monolingua alle opzioni `udet_{lang}_*`;
+- supporto IT, EN, ES, FR e DE;
+- selezione dinamica delle lingue attive con italiano obbligatorio;
+- gruppi e tag Elementor separati per lingua;
+- migrazione dei dati monolingua nella configurazione italiana;
+- copyright dinamico multilingua.
+
+### 1.0.0 — Fondazione
+
+- configurazione aziendale monolingua;
+- dati di base, contatti e social;
+- prime integrazioni con l'amministrazione WordPress;
+- helper per recuperare e formattare le informazioni aziendali.
+
+## Struttura del progetto
+
+```text
+dr-business-entry.php
+assets/
+├── css/
+│   ├── admin.css
+│   └── pdr-admin.css
+└── js/
+    ├── admin.js
+    └── pdr-admin.js
+includes/
+├── admin/
+│   ├── class-dr-be-admin.php
+│   ├── class-dr-be-email-template-generator.php
+│   ├── class-dr-be-multilang-admin.php
+│   ├── class-dr-be-polylang-domain-redirect.php
+│   └── class-dr-be-social.php
+└── elementor/
+    ├── class-dr-be-multilang-elementor.php
+    └── tags/
+        └── class-dr-be-multilang-tag-base.php
+```
+
+## Supporto
+
+Per informazioni sul progetto o sullo sviluppatore:
+
+- [francescoborrelli.dev](https://www.francescoborrelli.dev)
+
+Quando si segnala un problema, includere versioni di WordPress, PHP, Elementor e DR Business Entry, passaggi di riproduzione ed eventuali log pertinenti.
 
 ---
 
-## 🌟 **Caratteristiche Principali**
-
-✨ **5 Lingue Supportate** (Italiano, Inglese, Spagnolo, Francese, Tedesco)  
-🎯 **Dynamic Tags Elementor Perfetti** (problema completamente risolto)  
-🔗 **Auto-generazione Link** (email, telefono, WhatsApp con messaggio precompilato)  
-🏢 **Campi Aziendali Completi** (REA, CIN, P.IVA per compliance italiana)  
-🏷️ **Tag Dominio Doppi** (testuale e link per massima flessibilità)  
-💼 **Interface Moderna** (design pulito e professionale)  
-📱 **Responsive** (perfetto su tutti i dispositivi)  
-🚀 **Performance Ottimizzate** (veloce e leggero)  
-🔒 **Sicurezza Enterprise** (sanitizzazione completa)  
-🔧 **HTML Encoding** (caratteri speciali gestiti automaticamente)  
-📝 **Shortcode Avanzati** (form Elementor compatibili al 100%)  
-
----
-
-**Common Business Data v4.0.0** - Il futuro della gestione dati multilingua per WordPress! 
-
-*Developed with ❤️ by Francesco Borrelli*  
-*https://www.francescoborrelli.dev/* 
+**DR Business Entry 5.7.0**<br>
+Sviluppato da [Francesco Borrelli](https://www.francescoborrelli.dev).

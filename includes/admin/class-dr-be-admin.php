@@ -11,7 +11,7 @@ class DR_BE_Admin {
     public function __construct() {
         add_action('admin_menu', [$this, 'add_admin_menu']);
         add_action('admin_init', [$this, 'register_settings']);
-        
+
         // Carica la classe per i social media
         require_once DR_BE_PATH . 'includes/admin/class-dr-be-social.php';
     }
@@ -184,7 +184,7 @@ class DR_BE_Admin {
                     esc_textarea($value)
                 );
                 break;
-            
+
             case 'checkbox':
                 printf(
                     '<input type="checkbox" id="%s" name="%s" value="1" %s />',
@@ -193,7 +193,7 @@ class DR_BE_Admin {
                     checked(1, $value, false)
                 );
                 break;
-            
+
             default:
                 printf(
                     '<input type="%s" class="regular-text" id="%s" name="%s" value="%s" />',
@@ -228,4 +228,4 @@ class DR_BE_Admin {
         </div>
         <?php
     }
-} 
+}

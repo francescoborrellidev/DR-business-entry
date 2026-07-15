@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag {
-    
+
     /**
      * Check if string starts with a given substring (PHP 7.4 compatibility)
      */
@@ -15,7 +15,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         }
         return strpos($haystack, $needle) === 0;
     }
-    
+
     /**
      * Generate email link with automatic subject
      */
@@ -26,23 +26,26 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         }
 
         $subject = get_option("udet_{$lang_code}_email_subject", '');
-        
+
         // Fallback ai subject predefiniti se non impostato
         if (empty($subject)) {
             $default_subjects = [
-                'it' => 'Nuova richiesta di contatto',
-                'en' => 'New contact request',
-                'es' => 'Nueva solicitud de contacto',
-                'fr' => 'Nouvelle demande de contact',
-                'de' => 'Neue Kontaktanfrage'
+                'it' => 'Richiesta inviata da',
+                'en' => 'Request sent from',
+                'es' => 'Solicitud enviada desde',
+                'fr' => 'Demande envoyée depuis',
+                'de' => 'Anfrage gesendet von'
             ];
             $subject = $default_subjects[$lang_code] ?? $default_subjects['it'];
         }
-        
+
         $dominio = get_option("udet_{$lang_code}_dominio", '');
-        
-        $full_subject = $subject . ' ' . $dominio;
-        
+        $domain_clean = preg_replace('#^https?://(www\.)?#i', '', $dominio);
+        $domain_clean = preg_replace('#/.*$#', '', $domain_clean);
+        $domain_clean = preg_replace('#^www\.#i', '', $domain_clean);
+
+        $full_subject = $subject . ' www.' . $domain_clean;
+
         return 'mailto:' . $email . '?subject=' . rawurlencode($full_subject);
     }
 
@@ -57,7 +60,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
 
         // Remove all non-numeric characters except +
         $clean_phone = preg_replace('/[^0-9+]/', '', $phone);
-        
+
         // Add +39 if not already present
         if (!$this->str_starts_with($clean_phone, '+')) {
             $clean_phone = '+39' . preg_replace('/^39/', '', $clean_phone);
@@ -77,7 +80,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
 
         // Remove all non-numeric characters except +
         $clean_whatsapp = preg_replace('/[^0-9+]/', '', $whatsapp);
-        
+
         // Add +39 if not already present
         if (!$this->str_starts_with($clean_whatsapp, '+')) {
             $clean_whatsapp = '+39' . preg_replace('/^39/', '', $clean_whatsapp);
@@ -90,6 +93,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
             // Clean domain to extract just the domain name
             $domain_name = preg_replace('#^https?://(www\.)?#i', '', $dominio);
             $domain_name = preg_replace('#/.*$#', '', $domain_name);
+            $domain_name = preg_replace('#^www\.#i', '', $domain_name);
             $message = 'richiesta inviata da www.' . $domain_name;
         }
 
@@ -129,7 +133,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
 
         // Remove all non-numeric characters except + and spaces
         $clean_phone = preg_replace('/[^0-9+\s()]/', '', $phone);
-        
+
         // Add +39 if not already present
         if (!$this->str_starts_with($clean_phone, '+')) {
             $clean_phone = '+39 ' . preg_replace('/^39/', '', $clean_phone);
@@ -143,12 +147,12 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
      */
     protected function get_option_with_fallback($option_key, $lang_code, $default = '') {
         $value = get_option("udet_{$lang_code}_{$option_key}", '');
-        
+
         // If empty and not Italian, try to get Italian value as fallback
         if (empty($value) && $lang_code !== 'it') {
             $value = get_option("udet_it_{$option_key}", '');
         }
-        
+
         return !empty($value) ? $value : $default;
     }
 
@@ -187,11 +191,11 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
     protected function get_form_message($lang_code, $field_key) {
         $option_key = "udet_{$lang_code}_{$field_key}";
         $value = get_option($option_key, '');
-        
+
         if (empty($value)) {
             return '';
         }
-        
+
         // Gestisci il tipo di encoding in base al campo
         if ($field_key === 'form_privacy_message') {
             return $this->sanitize_output($value, 'form_privacy');
@@ -214,7 +218,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         if (function_exists('pll_current_language')) {
             return pll_current_language();
         }
-        
+
         // Fallback to Italian if no multilingual plugin
         return 'it';
     }
@@ -225,12 +229,12 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
     protected function get_auto_language_value($field_key) {
         $current_lang = $this->get_current_language();
         $active_languages = get_option('dr_be_active_languages', ['it']);
-        
+
         // If current language is active, use it
         if (in_array($current_lang, $active_languages)) {
             return get_option("udet_{$current_lang}_{$field_key}", '');
         }
-        
+
         // Otherwise, use the first active language
         $first_lang = $active_languages[0] ?? 'it';
         return get_option("udet_{$first_lang}_{$field_key}", '');
@@ -260,14 +264,14 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         // Add social media profiles
         $social_networks = ['facebook', 'instagram', 'linkedin', 'twitter', 'pinterest'];
         $social_profiles = [];
-        
+
         foreach ($social_networks as $social) {
             $username = get_option("udet_{$lang_code}_social_{$social}", '');
             if (!empty($username)) {
                 $social_profiles[] = $this->generate_social_link($lang_code, $social, $this->get_social_base_url($social));
             }
         }
-        
+
         if (!empty($social_profiles)) {
             $data['sameAs'] = $social_profiles;
         }
@@ -289,4 +293,4 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
 
         return $base_urls[$social_key] ?? '';
     }
-} 
+}

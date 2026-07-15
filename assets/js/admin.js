@@ -24,25 +24,25 @@ jQuery(document).ready(function($) {
     function initTabs() {
         $('.tab-button').on('click', function(e) {
             e.preventDefault();
-            
+
             if (isLoading) return;
-            
+
             const targetTab = $(this).data('tab');
-            
+
             // Animazione smooth per il cambio tab
             $('.tab-content.active').fadeOut(200, function() {
                 $(this).removeClass('active');
                 $('#tab-' + targetTab).fadeIn(300).addClass('active');
             });
-            
+
             // Update navigation
             $('.tab-button').removeClass('active');
             $(this).addClass('active');
-            
+
             // Store ultimo tab aperto
             localStorage.setItem('dr_be_last_tab', targetTab);
         });
-        
+
         // Ripristina ultimo tab aperto
         const lastTab = localStorage.getItem('dr_be_last_tab');
         if (lastTab && $('.tab-button[data-tab="' + lastTab + '"]').length) {
@@ -54,23 +54,23 @@ jQuery(document).ready(function($) {
     function initLanguageToggles() {
         $('.language-checkbox').on('change', function(e) {
             e.preventDefault();
-            
+
             const $checkbox = $(this);
             const $card = $checkbox.closest('.language-card');
             const langCode = $checkbox.val();
             const isActive = $checkbox.is(':checked');
-            
+
             // Previeni disattivazione italiano
             if (langCode === 'it' && !isActive) {
                 $checkbox.prop('checked', true);
                 showToast(drBeData.strings?.error || 'L\'italiano non può essere disattivato', 'error');
                 return false;
             }
-            
+
             // Stato loading
             $card.addClass('loading');
             setLoadingState(true);
-            
+
             // AJAX request
             $.ajax({
                 url: drBeData.ajaxurl,
@@ -85,10 +85,10 @@ jQuery(document).ready(function($) {
                 success: function(response) {
                     if (response.success) {
                         showToast(response.data.message || 'Lingua aggiornata');
-                        
+
                         // Update hidden field for form submission
                         updateActiveLanguagesField(response.data.active_languages);
-                        
+
                         // Ricarica pagina dopo un delay per aggiornare i tab
                         setTimeout(function() {
                             window.location.reload();
@@ -111,7 +111,7 @@ jQuery(document).ready(function($) {
 
     // Update hidden field with active languages
     function updateActiveLanguagesField(activeLanguages) {
-        const $hiddenField = $('input[name="dr_be_data_active_languages"]');
+        const $hiddenField = $('input[name="dr_be_active_languages"]');
         if ($hiddenField.length && activeLanguages) {
             $hiddenField.val(activeLanguages.join(','));
         }
@@ -146,13 +146,13 @@ jQuery(document).ready(function($) {
             const langMatch = name.match(/udet_(\w+)_/);
             if (langMatch) {
                 const langCode = langMatch[1];
-                
+
                 // Update email link
                 const $emailField = $('input[name="udet_' + langCode + '_email"]');
                 if ($emailField.length && $emailField.val()) {
                     generateEmailLink($emailField);
                 }
-                
+
                 // Update WhatsApp link
                 const $whatsappField = $('input[name="udet_' + langCode + '_whatsapp"]');
                 if ($whatsappField.length && $whatsappField.val()) {
@@ -171,42 +171,42 @@ jQuery(document).ready(function($) {
         if (!langMatch) return;
 
         const langCode = langMatch[1];
-        
+
         // Prova a prendere l'email subject specifico per la lingua, altrimenti usa il fallback
         let subject = $('input[name="udet_' + langCode + '_email_subject"]').val();
-        
+
         // Se non trova il campo o è vuoto, usa i subject predefiniti per lingua
         if (!subject || subject.trim() === '') {
             const defaultSubjects = {
-                'it': 'Nuova richiesta di contatto',
-                'en': 'New contact request', 
-                'es': 'Nueva solicitud de contacto',
-                'fr': 'Nouvelle demande de contact',
-                'de': 'Neue Kontaktanfrage'
+                'it': 'Richiesta inviata da',
+                'en': 'Request sent from',
+                'es': 'Solicitud enviada desde',
+                'fr': 'Demande envoyée depuis',
+                'de': 'Anfrage gesendet von'
             };
             subject = defaultSubjects[langCode] || defaultSubjects['it'];
-            
+
             // Aggiorna il campo nascosto con il subject di default se era vuoto
             if ($('input[name="udet_' + langCode + '_email_subject"]').length) {
                 $('input[name="udet_' + langCode + '_email_subject"]').val(subject);
             }
         }
-        
+
         const dominio = $('input[name="udet_' + langCode + '_dominio"]').val() || '';
-        
+
         // Debug: Log per verificare cosa stiamo generando
         /*
-        console.log('CBE Debug - Email Link Generation:', {
+        console.log('DR Debug - Email Link Generation:', {
             lang: langCode,
             subject: subject,
             dominio: dominio,
             fullSubject: subject + ' ' + dominio
         });
         */
-        
+
         const emailLink = 'mailto:' + emailValue + '?subject=' + encodeURIComponent(subject + ' ' + dominio);
         $('input[name="udet_' + langCode + '_link_email"]').val(emailLink);
-        
+
         showToast('Link email generato per ' + langCode.toUpperCase(), 'success');
     }
 
@@ -220,15 +220,15 @@ jQuery(document).ready(function($) {
 
         const langCode = fieldMatch[1];
         const fieldType = fieldMatch[2];
-        
+
         let cleanPhone = phoneValue.replace(/[^\d+]/g, '');
         if (!cleanPhone.startsWith('+')) {
             cleanPhone = '+39' + cleanPhone.replace(/^39/, '');
         }
-        
+
         const phoneLink = 'tel:' + cleanPhone;
         $('input[name="udet_' + langCode + '_link_' + fieldType + '"]').val(phoneLink);
-        
+
         showToast('Link telefono generato', 'success');
     }
 
@@ -241,33 +241,33 @@ jQuery(document).ready(function($) {
         if (!langMatch) return;
 
         const langCode = langMatch[1];
-        
+
         let cleanWhatsApp = whatsappValue.replace(/[^\d+]/g, '');
         if (!cleanWhatsApp.startsWith('+')) {
             cleanWhatsApp = '+39' + cleanWhatsApp.replace(/^39/, '');
         }
-        
+
         let whatsappLink = 'https://wa.me/' + cleanWhatsApp;
-        
+
         // Get domain for message
         const $dominioField = $('input[name="udet_' + langCode + '_dominio"]');
         const dominioValue = $dominioField.val();
-        
+
         if (dominioValue && dominioValue.trim()) {
             // Clean domain to extract just the domain name
-            const domainName = dominioValue.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '');
+            const domainName = dominioValue.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '').replace(/^www\./i, '');
             const message = 'richiesta inviata da www.' + domainName;
             whatsappLink += '?text=' + encodeURIComponent(message);
         }
-        
+
         $('input[name="udet_' + langCode + '_link_whatsapp"]').val(whatsappLink);
-        
+
         showToast('Link WhatsApp generato' + (dominioValue && dominioValue.trim() ? ' con messaggio' : ''), 'success');
     }
 
     // Validazione form migliorata
     function initFormValidation() {
-        $('.cbe-data-form').on('submit', function(e) {
+        $('.dr-business-entry-form').on('submit', function(e) {
             if (isLoading) {
                 e.preventDefault();
                 return false;
@@ -277,25 +277,25 @@ jQuery(document).ready(function($) {
             updateActiveLanguagesFromCheckboxes();
 
             let hasErrors = false;
-            
+
             // Reset errori precedenti
             $('.field-input').removeClass('error');
             $('.form-field').removeClass('error');
-            
+
             // Validazione email
             $('input[type="email"]').each(function() {
                 if (!validateEmail($(this))) {
                     hasErrors = true;
                 }
             });
-            
+
             // Validazione URL
             $('input[type="url"]').each(function() {
                 if (!validateUrl($(this))) {
                     hasErrors = true;
                 }
             });
-            
+
             // Validazione campi richiesti (solo italiano)
             $('input[name*="udet_it_"]').filter('[name*="nome_sito"], [name*="email"]').each(function() {
                 if (!$(this).val().trim()) {
@@ -303,11 +303,11 @@ jQuery(document).ready(function($) {
                     hasErrors = true;
                 }
             });
-            
+
             if (hasErrors) {
                 e.preventDefault();
                 showToast('Controlla i campi evidenziati in rosso', 'error');
-                
+
                 // Scroll al primo errore
                 const $firstError = $('.field-input.error').first();
                 if ($firstError.length) {
@@ -316,10 +316,10 @@ jQuery(document).ready(function($) {
                         scrollTop: $firstError.offset().top - 100
                     }, 500);
                 }
-                
+
                 return false;
             }
-            
+
             // Loading state durante submit
             setLoadingState(true);
             showToast(drBeData.strings?.saving || 'Salvataggio in corso...', 'info');
@@ -332,12 +332,12 @@ jQuery(document).ready(function($) {
         $('.language-checkbox:checked').each(function() {
             activeLanguages.push($(this).val());
         });
-        
+
         // Ensure Italian is always included
         if (!activeLanguages.includes('it')) {
             activeLanguages.push('it');
         }
-        
+
         updateActiveLanguagesField(activeLanguages);
     }
 
@@ -345,21 +345,21 @@ jQuery(document).ready(function($) {
     function validateEmail($field) {
         const email = $field.val().trim();
         if (!email) return true; // Campo opzionale
-        
+
         const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const isValid = regex.test(email);
-        
+
         if (!isValid) {
             $field.addClass('error').closest('.form-field').addClass('error');
         }
-        
+
         return isValid;
     }
 
     function validateUrl($field) {
         const url = $field.val().trim();
         if (!url) return true; // Campo opzionale
-        
+
         try {
             new URL(url);
             return true;
@@ -376,7 +376,7 @@ jQuery(document).ready(function($) {
             $(this).closest('.form-field').addClass('focused');
         }).on('blur', function() {
             $(this).closest('.form-field').removeClass('focused');
-            
+
             // Rimuovi errori quando l'utente corregge
             if ($(this).hasClass('error') && $(this).val().trim()) {
                 $(this).removeClass('error').closest('.form-field').removeClass('error');
@@ -398,13 +398,13 @@ jQuery(document).ready(function($) {
         const maxLength = 2000;
         const currentLength = $textarea.val().length;
         const remaining = maxLength - currentLength;
-        
+
         let $counter = $textarea.siblings('.char-counter');
         if (!$counter.length) {
             $counter = $('<div class="char-counter"></div>');
             $textarea.after($counter);
         }
-        
+
         $counter.text(remaining + ' caratteri rimanenti')
                 .toggleClass('warning', remaining < 100)
                 .toggleClass('danger', remaining < 0);
@@ -422,10 +422,10 @@ jQuery(document).ready(function($) {
             // Ctrl/Cmd + S = Salva
             if ((e.ctrlKey || e.metaKey) && e.key === 's') {
                 e.preventDefault();
-                $('.cbe-data-form').submit();
+                $('.dr-business-entry-form').submit();
                 return false;
             }
-            
+
             // Ctrl/Cmd + 1-4 = Cambia tab
             if ((e.ctrlKey || e.metaKey) && e.key >= '1' && e.key <= '4') {
                 e.preventDefault();
@@ -439,7 +439,7 @@ jQuery(document).ready(function($) {
 
             // Esc = Chiudi toast
             if (e.key === 'Escape') {
-                $('.cbe-toast').removeClass('show');
+                $('.dr-be-toast').removeClass('show');
             }
         });
     }
@@ -456,34 +456,34 @@ jQuery(document).ready(function($) {
 
     function setLoadingState(loading) {
         isLoading = loading;
-        $('body').toggleClass('cbe-loading', loading);
-        $('.cbe-save-button').prop('disabled', loading);
-        
+        $('body').toggleClass('dr-be-loading', loading);
+        $('.dr-be-save-button').prop('disabled', loading);
+
         if (loading) {
-            $('.cbe-save-button').html('<i class="fas fa-spinner fa-spin"></i> Salvataggio...');
+            $('.dr-be-save-button').html('<i class="fas fa-spinner fa-spin"></i> Salvataggio...');
         } else {
-            $('.cbe-save-button').html('<i class="fas fa-save"></i> Salva Configurazione');
+            $('.dr-be-save-button').html('<i class="fas fa-save"></i> Salva Configurazione');
         }
     }
 
     // Sistema toast notifications
     function showToast(message, type = 'success', duration = 3000) {
         // Rimuovi toast esistenti
-        $('.cbe-toast').removeClass('show');
-        setTimeout(() => $('.cbe-toast').remove(), 300);
-        
+        $('.dr-be-toast').removeClass('show');
+        setTimeout(() => $('.dr-be-toast').remove(), 300);
+
         const $toast = $(`
-            <div class="cbe-toast ${type}">
+            <div class="dr-be-toast ${type}">
                 <i class="fas ${getToastIcon(type)}"></i>
                 <span>${message}</span>
             </div>
         `);
-        
+
         $('body').append($toast);
-        
+
         // Mostra toast
         setTimeout(() => $toast.addClass('show'), 100);
-        
+
         // Nascondi toast automaticamente
         if (duration > 0) {
             setTimeout(() => {
@@ -491,7 +491,7 @@ jQuery(document).ready(function($) {
                 setTimeout(() => $toast.remove(), 300);
             }, duration);
         }
-        
+
         // Click per chiudere
         $toast.on('click', function() {
             $(this).removeClass('show');
@@ -511,10 +511,10 @@ jQuery(document).ready(function($) {
 
     // Messaggio di benvenuto
     function showWelcomeMessage() {
-        if (localStorage.getItem('dr_be_data_welcome') !== 'shown') {
+        if (localStorage.getItem('dr_be_welcome') !== 'shown') {
             setTimeout(() => {
-                showToast('👋 Benvenuto in CBE Data! Configura i tuoi dati multilingua.', 'info', 5000);
-                localStorage.setItem('dr_be_data_welcome', 'shown');
+                showToast('👋 Benvenuto in DR Business Entry! Configura i tuoi dati multilingua.', 'info', 5000);
+                localStorage.setItem('dr_be_welcome', 'shown');
             }, 1000);
         }
     }
@@ -523,7 +523,7 @@ jQuery(document).ready(function($) {
     function initAutoSave() {
         $('.field-input').on('input', function() {
             clearTimeout(autoSaveTimeout);
-            
+
             autoSaveTimeout = setTimeout(() => {
                 if (!isLoading) {
                     // Implementa auto-save se necessario
@@ -545,14 +545,14 @@ jQuery(document).ready(function($) {
     function handleWordPressNotices() {
         // Nascondi notices dopo successo
         $('.notice-success').delay(3000).fadeOut();
-        
+
         // Converti notices in toast
         $('.notice').each(function() {
             const $notice = $(this);
             const message = $notice.find('p').text();
-            const type = $notice.hasClass('notice-error') ? 'error' : 
+            const type = $notice.hasClass('notice-error') ? 'error' :
                         $notice.hasClass('notice-warning') ? 'warning' : 'success';
-            
+
             if (message) {
                 setTimeout(() => showToast(message, type), 500);
                 $notice.fadeOut();
@@ -565,12 +565,12 @@ jQuery(document).ready(function($) {
         $('#update-encoding-btn').on('click', function() {
             const $button = $(this);
             const $status = $('#encoding-status');
-            
+
             // Loading state
             $button.prop('disabled', true);
             $button.find('i').addClass('fa-spin');
             $status.html('<i class="fas fa-spinner fa-spin"></i> Aggiornamento in corso...');
-            
+
             $.ajax({
                 url: drBeData.ajaxurl,
                 type: 'POST',
@@ -583,7 +583,7 @@ jQuery(document).ready(function($) {
                     if (response.success) {
                         $status.html('<i class="fas fa-check-circle" style="color: #10b981;"></i> ' + response.data.message).css('color', '#10b981');
                         showToast(response.data.message, 'success');
-                        
+
                         // Se sono stati aggiornati dei messaggi, suggerisci di ricaricare
                         if (response.data.count > 0) {
                             setTimeout(function() {
@@ -617,7 +617,7 @@ jQuery(document).ready(function($) {
             const targetId = $header.data('target');
             const $content = $('#' + targetId);
             const $icon = $header.find('.accordion-icon');
-            
+
             // Toggle current accordion
             if ($content.hasClass('active')) {
                 // Chiudi accordion corrente
@@ -629,7 +629,7 @@ jQuery(document).ready(function($) {
                 $('.accordion-content.active').removeClass('active');
                 $('.accordion-header.active').removeClass('active');
                 $('.accordion-header .accordion-icon').removeClass('fa-chevron-up').addClass('fa-chevron-down');
-                
+
                 // Apri accordion corrente
                 $content.addClass('active');
                 $header.addClass('active');
@@ -645,50 +645,50 @@ jQuery(document).ready(function($) {
     // ==========================================
     // EMAIL TEMPLATE GENERATOR
     // ==========================================
-    
+
     let foundForms = [];
     let selectedFormFields = [];
-    
+
     function initEmailTemplateGenerator() {
         // Se non esiste la sezione, esci
-        if ($('#cbe-scan-forms-btn').length === 0) {
+        if ($('#dr-be-scan-forms-btn').length === 0) {
             return;
         }
-        
+
         // Scansiona form
-        $('#cbe-scan-forms-btn').on('click', scanElementorForms);
-        
+        $('#dr-be-scan-forms-btn').on('click', scanElementorForms);
+
         // Selezione form
-        $('#cbe-form-select').on('change', onFormSelected);
-        
+        $('#dr-be-form-select').on('change', onFormSelected);
+
         // Genera template
-        $('#cbe-generate-admin-btn').on('click', function() {
+        $('#dr-be-generate-admin-btn').on('click', function() {
             generateEmailTemplate('admin');
         });
-        
-        $('#cbe-generate-client-btn').on('click', function() {
+
+        $('#dr-be-generate-client-btn').on('click', function() {
             generateEmailTemplate('client');
         });
-        
+
         // Copia template
-        $('#cbe-copy-template-btn').on('click', copyTemplateToClipboard);
-        
+        $('#dr-be-copy-template-btn').on('click', copyTemplateToClipboard);
+
         // Sincronizza color picker con input hex
         initColorPickers();
     }
-    
+
     function initColorPickers() {
         const colorFields = ['primary', 'header-bg', 'footer-bg', 'footer-text'];
-        
+
         colorFields.forEach(function(field) {
-            const $picker = $('#cbe-color-' + field);
-            const $hex = $('#cbe-color-' + field + '-hex');
-            
+            const $picker = $('#dr-be-color-' + field);
+            const $hex = $('#dr-be-color-' + field + '-hex');
+
             // Color picker → Hex input
             $picker.on('input change', function() {
                 $hex.val($(this).val());
             });
-            
+
             // Hex input → Color picker
             $hex.on('input change', function() {
                 let val = $(this).val();
@@ -703,13 +703,13 @@ jQuery(document).ready(function($) {
             });
         });
     }
-    
+
     function scanElementorForms() {
-        const $btn = $('#cbe-scan-forms-btn');
-        const $select = $('#cbe-form-select');
-        
+        const $btn = $('#dr-be-scan-forms-btn');
+        const $select = $('#dr-be-form-select');
+
         $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Scansione...');
-        
+
         $.ajax({
             url: drBeData.ajaxurl,
             type: 'POST',
@@ -720,23 +720,23 @@ jQuery(document).ready(function($) {
             success: function(response) {
                 if (response.success) {
                     foundForms = response.data.forms;
-                    
+
                     $select.empty();
-                    
+
                     if (foundForms.length === 0) {
                         $select.append('<option value="">Nessun form trovato</option>');
                         showToast('Nessun form Elementor trovato nel sito', 'warning');
                     } else {
                         $select.append('<option value="">-- Seleziona un form (' + foundForms.length + ' trovati) --</option>');
-                        
+
                         foundForms.forEach(function(form, index) {
                             $select.append(
-                                '<option value="' + index + '">' + 
+                                '<option value="' + index + '">' +
                                 form.form_name + ' (' + form.post_title + ') - ' + form.fields.length + ' campi' +
                                 '</option>'
                             );
                         });
-                        
+
                         showToast('Trovati ' + foundForms.length + ' form!', 'success');
                     }
                 } else {
@@ -751,27 +751,27 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     function onFormSelected() {
         const selectedIndex = $(this).val();
-        const $fieldsPreview = $('#cbe-form-fields-preview');
-        const $fieldsList = $('#cbe-fields-list');
-        const $generateBtns = $('#cbe-generate-admin-btn, #cbe-generate-client-btn');
-        const $output = $('#cbe-template-output');
-        
+        const $fieldsPreview = $('#dr-be-form-fields-preview');
+        const $fieldsList = $('#dr-be-fields-list');
+        const $generateBtns = $('#dr-be-generate-admin-btn, #dr-be-generate-client-btn');
+        const $output = $('#dr-be-template-output');
+
         // Nascondi output precedente
         $output.hide();
-        
+
         if (selectedIndex === '' || !foundForms[selectedIndex]) {
             $fieldsPreview.hide();
             $generateBtns.prop('disabled', true);
             selectedFormFields = [];
             return;
         }
-        
+
         const form = foundForms[selectedIndex];
         selectedFormFields = form.fields;
-        
+
         // Mostra anteprima campi
         let fieldsHtml = '<table style="width: 100%; border-collapse: collapse;">';
         fieldsHtml += '<thead><tr style="background: #e5e7eb;">';
@@ -780,7 +780,7 @@ jQuery(document).ready(function($) {
         fieldsHtml += '<th style="padding: 8px; text-align: left; font-size: 12px;">Tipo</th>';
         fieldsHtml += '<th style="padding: 8px; text-align: left; font-size: 12px;">Placeholder</th>';
         fieldsHtml += '</tr></thead><tbody>';
-        
+
         form.fields.forEach(function(field) {
             fieldsHtml += '<tr style="border-bottom: 1px solid #e5e7eb;">';
             fieldsHtml += '<td style="padding: 8px; font-family: monospace; font-size: 12px; color: #1e40af;">' + field.id + '</td>';
@@ -789,33 +789,33 @@ jQuery(document).ready(function($) {
             fieldsHtml += '<td style="padding: 8px; font-size: 12px; color: #6b7280;">' + (field.placeholder || '-') + '</td>';
             fieldsHtml += '</tr>';
         });
-        
+
         fieldsHtml += '</tbody></table>';
         fieldsHtml += '<p style="margin: 10px 0 0 0; font-size: 12px; color: #6b7280;">';
         fieldsHtml += '<i class="fas fa-external-link-alt"></i> <a href="' + form.edit_url + '" target="_blank">Modifica questo form in Elementor</a>';
         fieldsHtml += '</p>';
-        
+
         $fieldsList.html(fieldsHtml);
         $fieldsPreview.show();
         $generateBtns.prop('disabled', false);
     }
-    
+
     function generateEmailTemplate(type) {
-        const $btn = type === 'admin' ? $('#cbe-generate-admin-btn') : $('#cbe-generate-client-btn');
-        const langCode = $('#cbe-template-lang').val();
-        const logoUrl = $('#cbe-logo-url').val();
-        
+        const $btn = type === 'admin' ? $('#dr-be-generate-admin-btn') : $('#dr-be-generate-client-btn');
+        const langCode = $('#dr-be-template-lang').val();
+        const logoUrl = $('#dr-be-logo-url').val();
+
         // Raccogli colori
-        const colorPrimary = $('#cbe-color-primary').val() || '#3b82f6';
-        const colorHeaderBg = $('#cbe-color-header-bg').val() || '#ffffff';
-        const colorFooterBg = $('#cbe-color-footer-bg').val() || '#111827';
-        const colorFooterText = $('#cbe-color-footer-text').val() || '#ffffff';
-        
-        const selectedIndex = $('#cbe-form-select').val();
+        const colorPrimary = $('#dr-be-color-primary').val() || '#C6A15B';
+        const colorHeaderBg = $('#dr-be-color-header-bg').val() || '#ffffff';
+        const colorFooterBg = $('#dr-be-color-footer-bg').val() || '#0B0F14';
+        const colorFooterText = $('#dr-be-color-footer-text').val() || '#ffffff';
+
+        const selectedIndex = $('#dr-be-form-select').val();
         const formName = foundForms[selectedIndex] ? foundForms[selectedIndex].form_name : 'Modulo di contatto';
-        
+
         $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Generazione...');
-        
+
         $.ajax({
             url: drBeData.ajaxurl,
             type: 'POST',
@@ -834,12 +834,12 @@ jQuery(document).ready(function($) {
             },
             success: function(response) {
                 if (response.success) {
-                    const $output = $('#cbe-template-output');
-                    const $code = $('#cbe-template-code');
-                    const $label = $('#cbe-template-type-label');
-                    
+                    const $output = $('#dr-be-template-output');
+                    const $code = $('#dr-be-template-code');
+                    const $label = $('#dr-be-template-type-label');
+
                     $code.val(response.data.html);
-                    
+
                     // Label in base alla lingua selezionata
                     const langLabels = {
                         'it': { admin: 'Template ADMIN (per chi gestisce il sito)', client: 'Template CLIENTE (copia per chi compila)' },
@@ -848,22 +848,22 @@ jQuery(document).ready(function($) {
                         'fr': { admin: 'Modèle ADMIN (pour le gestionnaire du site)', client: 'Modèle CLIENT (copie pour l\'expéditeur)' },
                         'de': { admin: 'ADMIN-Vorlage (für Website-Manager)', client: 'KUNDEN-Vorlage (Kopie für Absender)' }
                     };
-                    
+
                     const labels = langLabels[langCode] || langLabels['it'];
-                    
+
                     if (type === 'admin') {
                         $label.html('<i class="fas fa-user-shield"></i> ' + labels.admin);
                     } else {
                         $label.html('<i class="fas fa-user"></i> ' + labels.client);
                     }
-                    
+
                     $output.show();
-                    
+
                     // Scroll al risultato
                     $('html, body').animate({
                         scrollTop: $output.offset().top - 100
                     }, 500);
-                    
+
                     showToast('Template generato con successo!', 'success');
                 } else {
                     showToast('Errore: ' + response.data, 'error');
@@ -873,23 +873,23 @@ jQuery(document).ready(function($) {
                 showToast('Errore di connessione', 'error');
             },
             complete: function() {
-                const btnText = type === 'admin' 
+                const btnText = type === 'admin'
                     ? '<i class="fas fa-user-shield"></i> Genera Template ADMIN'
                     : '<i class="fas fa-user"></i> Genera Template CLIENTE';
                 $btn.prop('disabled', false).html(btnText);
             }
         });
     }
-    
+
     function copyTemplateToClipboard() {
-        const $code = $('#cbe-template-code');
+        const $code = $('#dr-be-template-code');
         const code = $code.val();
-        
+
         if (!code) {
             showToast('Nessun template da copiare', 'warning');
             return;
         }
-        
+
         // Usa l'API moderna se disponibile
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(code).then(function() {
@@ -902,7 +902,7 @@ jQuery(document).ready(function($) {
             fallbackCopy($code);
         }
     }
-    
+
     function fallbackCopy($textarea) {
         $textarea.select();
         try {
@@ -913,9 +913,9 @@ jQuery(document).ready(function($) {
             showToast('Errore nella copia. Seleziona manualmente e copia.', 'error');
         }
     }
-    
+
     function highlightCopyButton() {
-        const $btn = $('#cbe-copy-template-btn');
+        const $btn = $('#dr-be-copy-template-btn');
         $btn.html('<i class="fas fa-check"></i> Copiato!').addClass('button-success');
         setTimeout(function() {
             $btn.html('<i class="fas fa-copy"></i> Copia Template').removeClass('button-success');
@@ -924,10 +924,10 @@ jQuery(document).ready(function($) {
 
     // Inizializza tutto
     init();
-    
+
     // Gestisci notices WordPress dopo il caricamento
     setTimeout(handleWordPressNotices, 500);
-    
+
     // Debug mode
     if (window.location.search.includes('debug=1')) {
         window.drBeDebug = {
@@ -937,6 +937,6 @@ jQuery(document).ready(function($) {
             generatePhoneLink,
             generateWhatsAppLink
         };
-        console.log('CBE Data Debug mode enabled');
+        console.log('DR Business Entry Debug mode enabled');
     }
-}); 
+});
