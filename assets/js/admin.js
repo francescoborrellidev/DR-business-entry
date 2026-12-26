@@ -477,9 +477,10 @@ jQuery(document).ready(function($) {
         const $toast = $(`
             <div class="dr-be-toast ${type}">
                 <i class="fas ${getToastIcon(type)}"></i>
-                <span>${message}</span>
+                <span></span>
             </div>
         `);
+        $toast.find('span').text(message);
 
         $('body').append($toast);
 
@@ -706,6 +707,11 @@ jQuery(document).ready(function($) {
         });
     }
 
+    // Form names and labels come from page content: show them as text, never as markup.
+    function escapeHtml(value) {
+        return $('<div>').text(value).html();
+    }
+
     function scanElementorForms() {
         const $btn = $('#dr-be-scan-forms-btn');
         const $select = $('#dr-be-form-select');
@@ -734,7 +740,7 @@ jQuery(document).ready(function($) {
                         foundForms.forEach(function(form, index) {
                             $select.append(
                                 '<option value="' + index + '">' +
-                                form.form_name + ' (' + form.post_title + ') - ' + form.fields.length + ' campi' +
+                                escapeHtml(form.form_name) + ' (' + escapeHtml(form.post_title) + ') - ' + form.fields.length + ' campi' +
                                 '</option>'
                             );
                         });
@@ -785,10 +791,10 @@ jQuery(document).ready(function($) {
 
         form.fields.forEach(function(field) {
             fieldsHtml += '<tr style="border-bottom: 1px solid #e5e7eb;">';
-            fieldsHtml += '<td style="padding: 8px; font-family: monospace; font-size: 12px; color: #1e40af;">' + field.id + '</td>';
-            fieldsHtml += '<td style="padding: 8px; font-size: 13px;">' + (field.label || '-') + '</td>';
-            fieldsHtml += '<td style="padding: 8px; font-size: 12px;"><span style="background: #dbeafe; padding: 2px 6px; border-radius: 4px;">' + field.type + '</span></td>';
-            fieldsHtml += '<td style="padding: 8px; font-size: 12px; color: #6b7280;">' + (field.placeholder || '-') + '</td>';
+            fieldsHtml += '<td style="padding: 8px; font-family: monospace; font-size: 12px; color: #1e40af;">' + escapeHtml(field.id) + '</td>';
+            fieldsHtml += '<td style="padding: 8px; font-size: 13px;">' + escapeHtml(field.label || '-') + '</td>';
+            fieldsHtml += '<td style="padding: 8px; font-size: 12px;"><span style="background: #dbeafe; padding: 2px 6px; border-radius: 4px;">' + escapeHtml(field.type) + '</span></td>';
+            fieldsHtml += '<td style="padding: 8px; font-size: 12px; color: #6b7280;">' + escapeHtml(field.placeholder || '-') + '</td>';
             fieldsHtml += '</tr>';
         });
 
