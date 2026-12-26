@@ -137,7 +137,7 @@ class DR_BE_Polylang_Domain_Redirect {
                         <?php esc_html_e( 'Inserisci il dominio completo (es. https://www.miosito.it) per ogni lingua. Lascia vuoto per non applicare il redirect a quella lingua.', 'dr-business-entry' ); ?>
                     </p>
 
-                    <table class="dr-be-pdr-table widefat">
+                    <table class="dr-be-pdr-table">
                         <thead>
                             <tr>
                                 <th><?php esc_html_e( 'Bandiera', 'dr-business-entry' ); ?></th>
@@ -196,7 +196,7 @@ class DR_BE_Polylang_Domain_Redirect {
                 <div class="dr-be-pdr-card dr-be-pdr-card--options">
                     <h2><?php esc_html_e( 'Come funziona', 'dr-business-entry' ); ?></h2>
                     <ul class="dr-be-pdr-howto">
-                        <li><?php esc_html_e( 'Il visitatore apre una URL su un dominio (es. poggiopiano.it/about-us/).', 'dr-business-entry' ); ?></li>
+                        <li><?php esc_html_e( 'Il visitatore apre una URL su un dominio (es. www.example.com/about-us/).', 'dr-business-entry' ); ?></li>
                         <li><?php esc_html_e( 'Il plugin legge la lingua assegnata a quella pagina in Polylang.', 'dr-business-entry' ); ?></li>
                         <li><?php esc_html_e( 'Se il dominio visitato non corrisponde alla lingua della pagina, scatta il redirect 301 verso il dominio corretto.', 'dr-business-entry' ); ?></li>
                         <li><?php esc_html_e( 'Path e query string vengono mantenuti intatti nell\'URL di destinazione.', 'dr-business-entry' ); ?></li>

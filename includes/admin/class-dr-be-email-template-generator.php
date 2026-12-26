@@ -864,7 +864,7 @@ class DR_BE_Email_Template_Generator {
 
                 <!-- Colori -->
                 <div style="background: #f1f5f9; padding: 16px; border-radius: 8px; margin-top: 15px;">
-                    <h4 style="margin: 0 0 15px 0; font-size: 14px; color: #374151;">
+                    <h4 style="margin: 0 0 15px 0; font-size: 14px; color: var(--dr-be-text);">
                         <i class="fas fa-palette"></i> <?php _e('Colori Template', 'dr-business-entry'); ?>
                     </h4>
                     <div class="form-row" style="display: flex; gap: 20px; flex-wrap: wrap;">

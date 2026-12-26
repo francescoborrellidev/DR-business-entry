@@ -1185,7 +1185,7 @@ class DR_BE_Multilang_Admin {
             </div>
 
             <div class="dr-business-entry-content">
-                <div class="dr-be-email-generator-wrapper" style="background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <div class="dr-be-email-generator-wrapper" style="background: var(--dr-be-bg); padding: 25px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                     <?php
                     if ($this->email_generator) {
                         $this->email_generator->render_generator_section();
