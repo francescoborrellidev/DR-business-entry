@@ -70,6 +70,7 @@ check('Italian fallback', 'Studio Esempio', dr_be_get_data('nome_sito', 'en'));
 
 // Sanitization and settings saving.
 $admin = new DR_BE_Multilang_Admin();
+check('encoded link survives saving', 'https://wa.me/39?text=a%20b', $admin->sanitize_field_value(' https://wa.me/39?text=a%20b'));
 check('languages: unknown removed, it forced', ['en', 'it'], $admin->sanitize_active_languages('en, xx'));
 check('languages: invalid type', ['it'], $admin->sanitize_active_languages(null));
 

@@ -287,6 +287,11 @@ class DR_BE_Multilang_Admin {
             ]);
         }
 
+        // sanitize_text_field() strips %XX sequences, which breaks encoded links.
+        if (preg_match('#^\s*(https?://|mailto:|tel:)#i', $value)) {
+            return esc_url_raw(trim($value));
+        }
+
         return sanitize_text_field($value);
     }
 
