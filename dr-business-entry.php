@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DR Business Entry
  * Description: Dynamic business information integration for Elementor with multilingual support. Includes REA/CIN fields, dual domain tags, and WhatsApp pre-filled messages.
- * Version: 5.7.0
+ * Version: 5.7.1
  * Author: Francesco Borrelli
  * Author URI: https://www.francescoborrelli.dev
  * Text Domain: dr-business-entry
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin constants
-define('DR_BE_VERSION', '5.7.0');
+define('DR_BE_VERSION', '5.7.1');
 define('DR_BE_FILE', __FILE__);
 define('DR_BE_PATH', plugin_dir_path(DR_BE_FILE));
 define('DR_BE_URL', plugin_dir_url(DR_BE_FILE));
@@ -192,8 +192,7 @@ class DR_BE_Plugin
             DR_BE_PATH . 'assets/js',
             DR_BE_PATH . 'includes',
             DR_BE_PATH . 'includes/admin',
-            DR_BE_PATH . 'includes/elementor',
-            DR_BE_PATH . 'includes/elementor/tags'
+            DR_BE_PATH . 'includes/elementor'
         ];
 
         foreach ($directories as $dir) {

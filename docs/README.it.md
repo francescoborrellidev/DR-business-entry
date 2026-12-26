@@ -4,7 +4,7 @@
 
 Plugin WordPress per centralizzare dati aziendali multilingua e riutilizzarli in Elementor, shortcode, template email e collegamenti di contatto.
 
-**Versione corrente:** 5.7.0<br>
+**Versione corrente:** 5.7.1<br>
 **Autore:** Francesco Borrelli<br>
 **Sito:** [francescoborrelli.dev](https://www.francescoborrelli.dev)<br>
 **Text domain:** `dr-business-entry`
@@ -428,9 +428,7 @@ includes/
 │   ├── class-dr-be-polylang-domain-redirect.php
 │   └── class-dr-be-social.php
 └── elementor/
-    ├── class-dr-be-multilang-elementor.php
-    └── tags/
-        └── class-dr-be-multilang-tag-base.php
+    └── class-dr-be-multilang-elementor.php
 ```
 
 ## Supporto
@@ -443,5 +441,5 @@ Quando si segnala un problema, includere versioni di WordPress, PHP, Elementor e
 
 ---
 
-**DR Business Entry 5.7.0**<br>
+**DR Business Entry 5.7.1**<br>
 Sviluppato da [Francesco Borrelli](https://www.francescoborrelli.dev).

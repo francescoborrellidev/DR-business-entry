@@ -2,7 +2,7 @@
 
 Only versions that appear in the plugin header and in the Git history are listed.
 
-## [Unreleased]
+## [5.7.1] - 2026-12-27
 
 ### Fixed
 
@@ -12,6 +12,7 @@ Only versions that appear in the plugin header and in the Git history are listed
 - PHP helpers: the pre-filled WhatsApp message and email subject no longer contain "www.www." when the domain is stored as www.example.com.
 - Admin panel: Elementor form names, field labels and notice texts are shown as text instead of being run as HTML.
 - The dr_be_get_form_fields AJAX action now requires manage_options, like the other actions.
+- Readable headings on the email template page and in the Domain Redirect table.
 - Saved links (map, email, WhatsApp) keep their %XX encoding, so spaces and accents are no longer dropped. Links already saved broken must be entered or generated again.
 
 ### Added
@@ -22,6 +23,7 @@ Only versions that appear in the plugin header and in the Git history are listed
 ### Changed
 
 - "Tested up to" raised to WordPress 7.2 and Elementor 4.4.
+- Removed an Elementor tag base class that was never loaded.
 
 ## [5.7.0] - 2026-07-16
 
