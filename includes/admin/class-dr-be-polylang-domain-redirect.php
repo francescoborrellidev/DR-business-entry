@@ -262,17 +262,15 @@ class DR_BE_Polylang_Domain_Redirect {
         $current_host = strtolower( $_SERVER['HTTP_HOST'] ?? '' );
         $current_host = preg_replace( '/:\d+$/', '', $current_host );
 
-        $expected_lang = null;
-        foreach ( $host_to_lang as $normalized_host => $lang ) {
-            if ( $current_host === $normalized_host || dr_be_str_starts_with( $normalized_host, $current_host . '.' ) === false && $current_host === $normalized_host ) {
-                $expected_lang = $lang;
-                break;
-            }
-            // Check subdomain match
-            $suffix = '.' . $normalized_host;
-            if ( substr( $current_host, -strlen( $suffix ) ) === $suffix ) {
-                $expected_lang = $lang;
-                break;
+        // Exact host first: with it=example.com and en=en.example.com the suffix match would pick "it" for the "en" host.
+        $expected_lang = $host_to_lang[ $current_host ] ?? null;
+        if ( null === $expected_lang ) {
+            foreach ( $host_to_lang as $normalized_host => $lang ) {
+                $suffix = '.' . $normalized_host;
+                if ( substr( $current_host, -strlen( $suffix ) ) === $suffix ) {
+                    $expected_lang = $lang;
+                    break;
+                }
             }
         }
 
@@ -287,7 +285,8 @@ class DR_BE_Polylang_Domain_Redirect {
         }
 
         $target_domain = $lang_domains[ $post_lang ] ?? null;
-        if ( empty( $target_domain ) ) {
+        // Two languages on the same host: redirecting would loop forever.
+        if ( empty( $target_domain ) || $this->normalize_domain( $target_domain ) === $current_host ) {
             return;
         }
 
