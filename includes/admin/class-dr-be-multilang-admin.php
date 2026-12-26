@@ -63,6 +63,8 @@ class DR_BE_Multilang_Admin {
     public function __construct() {
         add_action('admin_menu', [$this, 'add_admin_menu']);
         add_action('admin_init', [$this, 'register_settings']);
+        // Priority 20: after core has added the registered settings to the list.
+        add_filter('allowed_options', [$this, 'keep_unsubmitted_options'], 20);
         add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_scripts']);
         add_action('wp_ajax_toggle_language', [$this, 'ajax_toggle_language']);
         add_action('admin_notices', [$this, 'admin_notices']);
@@ -249,6 +251,20 @@ class DR_BE_Multilang_Admin {
                 ]
             );
         }
+    }
+
+    /**
+     * options.php saves every registered option, writing null for the ones missing
+     * from the form: without this, the data of inactive languages is erased.
+     */
+    public function keep_unsubmitted_options($allowed) {
+        if (($_POST['option_page'] ?? '') === $this->options_group && isset($allowed[$this->options_group])) {
+            $allowed[$this->options_group] = array_filter($allowed[$this->options_group], function ($name) {
+                return isset($_POST[$name]);
+            });
+        }
+
+        return $allowed;
     }
 
     public function sanitize_field_value($value) {
