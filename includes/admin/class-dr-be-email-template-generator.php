@@ -241,6 +241,10 @@ class DR_BE_Email_Template_Generator {
     public function ajax_get_form_fields() {
         check_ajax_referer('dr_be_nonce', 'nonce');
 
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Permessi insufficienti');
+        }
+
         $post_id = intval($_POST['post_id'] ?? 0);
         $form_id = sanitize_text_field($_POST['form_id'] ?? '');
 
