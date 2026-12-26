@@ -13,3 +13,27 @@ Only versions that appear in the plugin header and in the Git history are listed
 - Admin panel: Elementor form names, field labels and notice texts are shown as text instead of being run as HTML.
 - The dr_be_get_form_fields AJAX action now requires manage_options, like the other actions.
 - Saved links (map, email, WhatsApp) keep their %XX encoding, so spaces and accents are no longer dropped. Links already saved broken must be entered or generated again.
+
+### Added
+
+- GPL-2.0-or-later license, unit tests, GitHub Actions workflow and ZIP build script.
+- English README; the Italian documentation moved to `docs/README.it.md`.
+
+### Changed
+
+- "Tested up to" raised to WordPress 7.2 and Elementor 4.4.
+
+## [5.7.0] - 2026-07-16
+
+From the commit "refactor plugin".
+
+- DR Business Entry naming for files, classes, constants, shortcodes and text domain.
+- Redesigned admin panel.
+- Polylang Domain Redirect admin page added to the repository.
+- Previous `build/` assets and REST controller removed.
+
+## [4.0.0] - 2026-03-04
+
+First version in the repository (version number taken from the plugin header).
+
+The `@since 3.1.0` and `@since 4.1.0` annotations in the source mention earlier or intermediate milestones for which the history has no release or date.

@@ -9,8 +9,8 @@
  * Domain Path: /languages
  * Requires PHP: 7.4
  * Requires at least: 5.0
- * Tested up to: 6.4
- * Elementor tested up to: 3.16
+ * Tested up to: 7.2
+ * Elementor tested up to: 4.4
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
