@@ -223,7 +223,8 @@ jQuery(document).ready(function($) {
 
         let cleanPhone = phoneValue.replace(/[^\d+]/g, '');
         if (!cleanPhone.startsWith('+')) {
-            cleanPhone = '+39' + cleanPhone.replace(/^39/, '');
+            // Same rule as dr_be_add_phone_prefix() in PHP.
+            cleanPhone = '+39' + cleanPhone.replace(/^39(?=0|\d{9})/, '');
         }
 
         const phoneLink = 'tel:' + cleanPhone;
@@ -244,7 +245,8 @@ jQuery(document).ready(function($) {
 
         let cleanWhatsApp = whatsappValue.replace(/[^\d+]/g, '');
         if (!cleanWhatsApp.startsWith('+')) {
-            cleanWhatsApp = '+39' + cleanWhatsApp.replace(/^39/, '');
+            // Same rule as dr_be_add_phone_prefix() in PHP.
+            cleanWhatsApp = '+39' + cleanWhatsApp.replace(/^39(?=0|\d{9})/, '');
         }
 
         let whatsappLink = 'https://wa.me/' + cleanWhatsApp;

@@ -34,6 +34,20 @@ if (!function_exists('dr_be_str_starts_with')) {
     }
 }
 
+if (!function_exists('dr_be_add_phone_prefix')) {
+    /**
+     * Add +39 to a number made of digits and "+". A leading "39" is read as the country
+     * code only before a landline (0...) or 9+ more digits: 391/392/393 are mobile prefixes.
+     */
+    function dr_be_add_phone_prefix($number)
+    {
+        if (dr_be_str_starts_with($number, '+')) {
+            return $number;
+        }
+        return '+39' . preg_replace('/^39(?=0|\d{9})/', '', $number);
+    }
+}
+
 // Main plugin class
 class DR_BE_Plugin
 {
@@ -573,9 +587,7 @@ if (!function_exists('dr_be_get_phone_link')) {
 
         // Clean phone and add +39 if needed
         $clean_phone = preg_replace('/[^0-9+]/', '', $phone);
-        if (!dr_be_str_starts_with($clean_phone, '+')) {
-            $clean_phone = '+39' . preg_replace('/^39/', '', $clean_phone);
-        }
+        $clean_phone = dr_be_add_phone_prefix($clean_phone);
 
         return 'tel:' . $clean_phone;
     }
@@ -605,9 +617,7 @@ if (!function_exists('dr_be_get_whatsapp_link')) {
 
         // Clean WhatsApp and add +39 if needed
         $clean_whatsapp = preg_replace('/[^0-9+]/', '', $whatsapp);
-        if (!dr_be_str_starts_with($clean_whatsapp, '+')) {
-            $clean_whatsapp = '+39' . preg_replace('/^39/', '', $clean_whatsapp);
-        }
+        $clean_whatsapp = dr_be_add_phone_prefix($clean_whatsapp);
 
         // Get domain for message
         $dominio = get_option("udet_{$lang_code}_dominio", '');

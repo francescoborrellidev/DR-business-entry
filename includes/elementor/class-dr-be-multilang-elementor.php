@@ -63,9 +63,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         $clean_phone = preg_replace('/[^0-9+]/', '', $phone);
 
         // Add +39 if not already present
-        if (!$this->str_starts_with($clean_phone, '+')) {
-            $clean_phone = '+39' . preg_replace('/^39/', '', $clean_phone);
-        }
+        $clean_phone = dr_be_add_phone_prefix($clean_phone);
 
         return 'tel:' . $clean_phone;
     }
@@ -83,9 +81,7 @@ abstract class DR_BE_Multilang_Tag_Base extends \Elementor\Core\DynamicTags\Tag 
         $clean_whatsapp = preg_replace('/[^0-9+]/', '', $whatsapp);
 
         // Add +39 if not already present
-        if (!$this->str_starts_with($clean_whatsapp, '+')) {
-            $clean_whatsapp = '+39' . preg_replace('/^39/', '', $clean_whatsapp);
-        }
+        $clean_whatsapp = dr_be_add_phone_prefix($clean_whatsapp);
 
         // Get domain for message
         $dominio = get_option("udet_{$lang_code}_dominio", '');
