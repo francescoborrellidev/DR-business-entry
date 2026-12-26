@@ -9,3 +9,4 @@ Only versions that appear in the plugin header and in the Git history are listed
 - Saving the settings no longer erases the data of languages that are switched off; it also removes the PHP 8.1+ deprecation that blocked the redirect after saving (WordPress 5.5+).
 - Domain Redirect: no more endless 301 loop when languages use subdomains of one another or share a host; the exact host now wins over the parent domain.
 - Numbers starting with the mobile prefixes 391/392/393 no longer lose their first two digits when +39 is added. Link fields saved earlier keep the old value until regenerated.
+- PHP helpers: the pre-filled WhatsApp message and email subject no longer contain "www.www." when the domain is stored as www.example.com.

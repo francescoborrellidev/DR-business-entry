@@ -624,7 +624,7 @@ if (!function_exists('dr_be_get_whatsapp_link')) {
         $message = '';
         if (!empty($dominio)) {
             // Clean domain to extract just the domain name
-            $domain_name = preg_replace('#^https?://(www\.)?#i', '', $dominio);
+            $domain_name = preg_replace('#^(https?://)?(www\.)?#i', '', $dominio);
             $domain_name = preg_replace('#/.*$#', '', $domain_name);
             $message = 'richiesta inviata da www.' . $domain_name;
         }
@@ -675,7 +675,7 @@ if (!function_exists('dr_be_get_email_link')) {
         }
 
         $dominio = get_option("udet_{$lang_code}_dominio", '');
-        $domain_clean = preg_replace('#^https?://(www\.)?#i', '', $dominio);
+        $domain_clean = preg_replace('#^(https?://)?(www\.)?#i', '', $dominio);
         $domain_clean = preg_replace('#/.*$#', '', $domain_clean);
 
         $full_subject = $subject . ' www.' . $domain_clean;
